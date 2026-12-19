@@ -16,13 +16,13 @@ ${body}
 
 export const portrait=(file,x,y,w)=>`<image x="${x}" y="${y}" width="${w}" height="${w}" xlink:href="data:image/webp;base64,${readFileSync(file).toString('base64')}"/>`
 export const star=(x,y,r,c=paper)=>`<g transform="translate(${x} ${y}) scale(${r/10})">${path('M0 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0Q-1 -1 0 -14',c)}</g>`
-export function familiar(x,y,k,c,icon='',variant=''){
- const horns=path('M-39 -13Q-69 -21 -50 -53Q-47 -31 -23 -34'+(variant==='horn'?'':'M39 -13Q69 -21 50 -53Q47 -31 23 -34'),c,ink,5)
- return `<g transform="translate(${x} ${y}) scale(${variant==='reverse'?-k:k} ${k})" stroke-linejoin="round">
+export function familiar(x,y,k,c,icon=''){
+ const horns=path('M-39 -13Q-69 -21 -50 -53Q-47 -31 -23 -34'+'M39 -13Q69 -21 50 -53Q47 -31 23 -34',c,ink,5)
+ return `<g transform="translate(${x} ${y}) scale(${k})" stroke-linejoin="round">
  ${path('M-25 21Q-43 10 -84 20L-64 28L-82 44Q-56 30 -30 39Z','#ff345c',ink,5)}
  ${horns}${path('M-44 0C-44 -55 44 -55 44 0L49 45L25 36L8 49L-10 38L-33 47L-32 30Q-46 21 -44 0Z',ink,paper,3)}
  ${path('M-42 -21Q0 -34 42 -21L45 -5Q0 -15 -45 -5Z',c)}
- ${path('M-31 0L-6 7Q-29 22 -31 0'+(variant==='wink'?'M29 -1L6 7L29 8Z':'M31 0L6 7Q29 22 31 0'),blue)}
+ ${path('M-31 0L-6 7Q-29 22 -31 0'+'M31 0L6 7Q29 22 31 0',blue)}
  ${path('M-40 16Q0 30 41 16L44 31Q0 45 -40 28Z',c,ink,3)}
  ${label(0,-11,19,icon,ink,'middle')}</g>`
 }
