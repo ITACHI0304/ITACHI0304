@@ -74,12 +74,24 @@ const blossom=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">`+
  repeat(5,i=>`<g transform="rotate(${i*72})">${path('M0 0Q-28 -17 -10 -39L-2 -32L3 -41Q25 -24 0 0','#ffb1d4','#92115d',2)}${path('M0 0L-6 -21L0 -16L6 -22Z',pink)}</g>`)+circle(0,0,6,gold)+'</g>'
 const sakura=repeat(15,i=>`<g transform="translate(${440+i*93%745} ${185+i*131%282}) rotate(-16)"><g style="animation:slip ${1.8+i%6*.4}s linear -${i*.87}s infinite">
  ${i%8===0?blossom(0,0,.49):path('M0 0Q-24 -7 -24 -22L-15 -18L-14 -28Q5 -20 0 0','#ffacd4','#91134d',1)}</g></g>`)
-function burst(n,r,c,rotation){
- const points=repeat(n*2,i=>{
-  const a=Math.PI*i/n+rotation,dist=i%2?r*.55:r*(.82+i%5*.07)
-  return (i?'L':'M')+Math.round(Math.cos(a)*dist)+' '+Math.round(Math.sin(a)*dist*.84)
+// Join two offset copies of the same starburst to give each spike a shaded edge.
+function impactArt(){
+ const points=Array.from({length:26},(_,i)=>{
+  const a=(i+.21)*Math.PI/13
+  const r=i%2?.51+.05*Math.sin(i):.9+.12*Math.cos(i*4)
+  return [Math.round(167*r*Math.cos(a)),Math.round(120*r*Math.sin(a))]
  })
- return outline(points+'Z',c,4)
+ const face='M'+points.join('L')+'Z'
+ const sides=points.map(([x,y],i)=>{
+  const [u,v]=points[(i+1)%points.length]
+  if((u-x)*15-(v-y)*8<=0)return ''
+  return path(`M${x} ${y}L${u} ${v}l8 15L${x+8} ${y+15}Z`,v>y?'#3058e7':'#6023b8',dark,2)
+ }).join('')
+ return `<g transform="translate(8 15)">${outline(face,ink,9)}</g>${sides}
+ ${outline(face,blue,6)}
+ <g transform="scale(.85)">${outline(face,navy,4)}</g>
+ <g transform="scale(.69)">${path(face,white)}${path(face,'url(#dots)')}</g>
+ ${letter('KBOOM!',0,17,231,56)}`
 }
 // Each active date gets its own pass. The ship and the laser share an x coordinate.
 const base=537,step=148
@@ -130,6 +142,7 @@ ${n?'<path class="lit effect" d="M-58 573H65L56 640H-67Z" fill="'+blue+'" stroke
  ${line('M-60 542H32L59 530',n?'#5494ff':'#5b6488',4)}
  <g transform="translate(0 ${base})"><g class="${n?'tower':'empty'}">${floors}<g transform="translate(0 ${-h})">${roof}</g></g></g></g>`
 }
+const impact=impactArt()
 function hit(i,slot){
  const n=week[i].contributionCount, roof=base-n/unit*floorHeight-6
  const center=Math.max(343,Math.min(roof-16,425))
@@ -143,9 +156,9 @@ function hit(i,slot){
  <g transform="translate(0 ${roof})">
  ${repeat(10,j=>`<g transform="rotate(${j*36-63})"><g class="shard" style="--radius:${59+j*37%70}px">${outline('M-11 4L-4 -13L10 1L3 10Z',[blue,white,gold][j%3],2)}</g></g>`)}
  </g>
- <g transform="translate(${Math.min(0,1270-xAt(i))} ${center}) rotate(-9)"><g class="blast">
- ${burst(15,143,blue,0)}${burst(13,121,navy,.14)}${burst(10,97,white,.08)}
- ${letter('KBOOM!',0,17,220,54)}</g></g></g>`
+ <g transform="translate(${Math.min(0,1260-xAt(i))} ${center}) rotate(-9)">
+ <ellipse class="pulse" rx="143" ry="91" fill="none" stroke="${blue}" stroke-width="7"/>
+ <g class="blast">${impact}</g></g></g>`
 }
 const city=repeat(55,i=>{
  const x=214+i*23,y=387+(i*103%121)
@@ -171,14 +184,25 @@ const style=`
 .pilot{transform:translate(710px,166px);animation:flight ${duration}s ease-in-out infinite${active.length?`,wrap ${duration}s linear infinite`:''}}
 @keyframes wrap{0%,${pct(duration-1.37)},${pct(duration-.76)},100%{opacity:1}${pct(duration-1.16)},${pct(duration-.99)}{opacity:0}}
 @keyframes flight{${active.length?route:'0%,100%{transform:translate(560px,160px)}50%{transform:translate(980px,150px)}'}}
-.lock,.laser,.blast,.shard,.lit,.tower{animation:aim ${duration}s cubic-bezier(.33,0,.24,1) var(--delay) infinite}
-.lock,.laser,.blast,.shard,.lit{opacity:0}
-.laser{animation-name:fire}.blast{animation-name:boom}.shard{animation-name:debris}.tower{animation-name:collapse}.lit{animation-name:select}
+.lock,.laser,.blast,.shard,.lit,.pulse,.tower{animation:aim ${duration}s cubic-bezier(.33,0,.24,1) var(--delay) infinite}
+.lock,.laser,.blast,.shard,.lit,.pulse{opacity:0}
+.laser{animation-name:fire}.pulse{animation-name:ripple}.blast{animation-name:boom;animation-timing-function:cubic-bezier(.25,.1,.25,1)}.shard{animation-name:debris}.tower{animation-name:collapse}.lit{animation-name:select}
 @keyframes select{0%,${pct(.29)},${pct(2.46)},100%{opacity:0}${pct(.53)},${pct(2.19)}{opacity:1}}
 @keyframes aim{0%,${pct(.32)}{opacity:0;transform:scale(1.4)}${pct(.6)},${pct(1.04)}{opacity:1;transform:scale(1)}${pct(1.15)},100%{opacity:0}}
 @keyframes fire{0%,${pct(.64)}{opacity:0;transform:scale(.1,0)}${pct(.79)}{opacity:.9;transform:scale(.5,.09)}${pct(1)}{opacity:1;transform:scale(1,1)}${pct(1.13)}{opacity:.95;transform:scale(.8,1)}${pct(1.34)},100%{opacity:0;transform:scale(.05,1)}}
 @keyframes collapse{0%,${pct(1)},${pct(2.55)},100%{transform:scaleY(1)}${pct(1.58)},${pct(1.83)}{transform:scaleY(.04)}${pct(2.39)}{transform:scaleY(1.035)}}
-@keyframes boom{0%,${pct(1)}{opacity:0;transform:scale(.21) rotate(-8deg)}${pct(1.32)}{opacity:1;transform:scale(1.02) rotate(1deg)}${pct(1.73)}{opacity:1;transform:scale(.97)}${pct(2.18)},100%{opacity:0;transform:translateY(-32px) scale(.87)}}
+@keyframes ripple{
+ 0%,${pct(.96)}{opacity:0;transform:scale(.2)}
+ ${pct(1.13)}{opacity:.65}
+ ${pct(1.74)},100%{opacity:0;transform:scale(1.45)}
+}
+@keyframes boom{
+ 0%,${pct(.98)}{opacity:0;transform:translateY(8px) rotate(-5deg) scale(.25)}
+ ${pct(1.12)}{opacity:1}
+ ${pct(1.36)}{transform:translateY(0) rotate(2deg) scale(1.03)}
+ ${pct(1.79)}{opacity:1;transform:translateY(-4px) rotate(0) scale(.97)}
+ ${pct(2.28)},100%{opacity:0;transform:translateY(-28px) rotate(-2deg) scale(.87)}
+}
 @keyframes debris{0%,${pct(1)}{opacity:0;transform:translateX(0)}${pct(1.22)}{opacity:1}${pct(1.88)},100%{transform:translateX(var(--radius)) rotate(250deg);opacity:0}}
 `
 save('tower-raid',1440,720,profile.username+' • '+total+' contributions in the last year',defs+

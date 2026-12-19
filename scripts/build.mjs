@@ -13,7 +13,7 @@ const purple='#ad83ff'
 const palette=[pink,purple,blue,gold]
 const wave=repeat(44,i=>{
  const h=6+Math.abs(Math.sin(i*1.36)*Math.cos(i*.24))*36
- return `<g transform="translate(${236+i*8} 71)"><path d="M0 -${h/2}v${h}" stroke="${i%7?blue:gold}" stroke-width="5" style="animation:beat .${5+i%4}s ease-in-out -${i*.17}s infinite alternate"/></g>`
+ return `<g transform="translate(${264+i*8} 71)"><path d="M0 -${h/2}v${h}" stroke="${i%7?purple:'#fda1ff'}" stroke-width="5" style="animation:beat .${5+i%4}s ease-in-out -${i*.17}s infinite alternate"/></g>`
 })
 function titleSticker(title){
  const text=escape(title.toUpperCase())
@@ -23,26 +23,32 @@ function titleSticker(title){
  ${layers.map(([x,y,c,b])=>`<text x="${x}" y="${y}" textLength="504" lengthAdjust="spacingAndGlyphs" stroke="${c}" stroke-width="${b}" fill="${c}">${text}</text>`).join('')}
  ${star(185,-51,13)}${star(486,-45,9)}</g>`
 }
+const badge='M5 4L43 8L32 -7L81 4L201 0L186 28L208 26L177 58L185 68L137 63L15 70L24 47L-9 53L12 23Z'
+const onAir=`<g transform="translate(36 36) rotate(-4 97 33)" stroke-linejoin="round">
+ <g transform="translate(3 7)">${path(badge,'#430d88',ink,9)}</g>
+ ${path(badge,'#a95afa','#ebc4ff',5)}${path(badge,'url(#dots)')}
+ ${headline('ON AIR',52,49,119,44,paper,2.4)}
+ <circle cx="34" cy="34" r="12" fill="#311061"/><circle class="live" cx="34" cy="34" r="8" fill="#ff92f1"/>
+ ${star(184,4,10)}${star(10,59,7,blue)}</g>`
 const cover=`<defs><linearGradient id="dusk" x2=".2" y2="1"><stop stop-color="#110e28"/><stop offset=".63" stop-color="#123f9d"/><stop offset="1" stop-color="#2471cd"/></linearGradient></defs>
 <rect width="1200" height="440" fill="url(#dusk)"/><rect width="1200" height="440" fill="url(#dots)"/>`+
 repeat(32,i=>star(i*109%1200,i*i*47%433,2+i%7))+
 repeat(35,i=>`<rect x="${i*28}" y="${325+i*73%116}" width="26" height="145" fill="#20113e"/>`)+
 path('M623 440L845 0H1200V440Z',blue,ink,11)+
-path('M651 440L872 0H1200V440Z','#ffdb22',ink,7)+
+path('M651 440L872 0H1200V440Z','#8e44eb',ink,7)+
 '<clipPath id="rays"><path d="M651 440L872 0H1200V440Z"/></clipPath><g clip-path="url(#rays)">'+
-repeat(34,i=>`<path d="M955 224l620 -24v48Z" transform="rotate(${i*10.59} 955 224)" fill="#ff9d13" opacity=".58"/>`)+'</g>'+
-`<rect x="48" y="43" width="165" height="56" rx="3" fill="${gold}"/><circle cx="74" cy="71" r="10" fill="${ink}"/>`+
+repeat(34,i=>`<path d="M955 224l620 -24v48Z" transform="rotate(${i*10.59} 955 224)" fill="#21104e" opacity=".46"/>`)+'</g>'+
 '<rect x="651" width="549" height="440" fill="url(#dots)"/>'+
-label(94,81,28,'ON AIR',ink)+wave+
+wave+
 portrait('Null.webp',684,4,535)+
 `<g class="glint">${star(1073,195,22)}${star(971,171,11)}</g>`+
-petals(1200,440,16)+
+petals(1200,440,16)+onAir+
 `<g transform="translate(-5 8)">${headline(username,44,265,680,168,blue,11)}</g>`+
 headline(username,44,265,680,168,paper,7)+
 titleSticker(profile.title)+
 blossom(1170,375,1.6)+blossom(1110,420,1)+blossom(645,354,1.18)+blossom(689,396,.7)
 save('neon-cover',1200,440,username+' • '+profile.title,cover,motion+
-'@keyframes beat{to{transform:scaleY(.36)}} .glint{animation:shine 4s infinite}@keyframes shine{0%,55%,63%,100%{opacity:0}59%{opacity:1}}')
+'.live{animation:live 1.5s ease-in-out infinite alternate}@keyframes live{to{fill:#fff;opacity:.68}}@keyframes beat{to{transform:scaleY(.36)}} .glint{animation:shine 4s infinite}@keyframes shine{0%,55%,63%,100%{opacity:0}59%{opacity:1}}')
 
 const circle=(x,y,r,c,s='none',b=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${b}"/>`
 const d=(shape,c)=>path(shape,c,ink,5)
