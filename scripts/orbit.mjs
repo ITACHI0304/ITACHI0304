@@ -181,7 +181,7 @@ const style=`
 @keyframes boom{0%,${pct(1)}{opacity:0;transform:scale(.21) rotate(-8deg)}${pct(1.32)}{opacity:1;transform:scale(1.02) rotate(1deg)}${pct(1.73)}{opacity:1;transform:scale(.97)}${pct(2.18)},100%{opacity:0;transform:translateY(-32px) scale(.87)}}
 @keyframes debris{0%,${pct(1)}{opacity:0;transform:translateX(0)}${pct(1.22)}{opacity:1}${pct(1.88)},100%{transform:translateX(var(--radius)) rotate(250deg);opacity:0}}
 `
-save('orbit',1440,720,profile.username+' • '+total+' contributions in the last year',defs+
+save('tower-raid',1440,720,profile.username+' • '+total+' contributions in the last year',defs+
  `<rect width="1440" height="720" fill="${dark}"/>${week.map((d,i)=>building(d,i,true)).join('')}
  <g stroke-linejoin="round" clip-path="url(#battle)">${space}${city}${sakura}${week.map((d,i)=>building(d,i)).join('')}${hero}${cockpit}${active.map(hit).join('')}</g>`+hud,style)
 console.log({total,week})
