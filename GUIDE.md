@@ -8,9 +8,11 @@ Edit [profile.json](profile.json). Add a quoted name to the skills list, change 
 
 After a push to main, the workflow rebuilds the README and artwork. For a local preview, run `node scripts/build.mjs` with Node 22 or newer and open README.md in Markdown preview. No packages are required. The cover and the Retro Podcast panel both use Null.webp. The original yellow portrait is unused. Run `node scripts/preview.mjs` to generate a local preview with clickable project links.
 
-## Orbital chase
+## Tower Raid
 
-Null dodges a burst of laser fire, then counters as sakura petals drift past. Reduced motion keeps the illustration still. The cockpit shows the rolling yearly contribution total and the last seven daily counts. Each meter scales against the busiest day of that week, highlighted in yellow. The numbers show the exact counts, including anonymized private activity when enabled. No repository names or individual events are collected. Visitors may see different daily placement from the signed-in owner.
+Each of the last seven days has a landing pad. The building height shows that day’s contributions. Days with zero stay empty. Usually one floor equals one contribution. Above 16 contributions in a day, the key adjusts to keep the tallest tower within the panel. Partial floors show the remainder.
+
+Null targets active dates in order. The matching date lights up red, the tower breaks apart and it rebuilds. The numbers stay visible and reduced motion leaves all towers intact. The yearly total includes anonymized private activity when enabled. No repository names or individual events are collected. Visitors may see different daily placement from the signed-in owner.
 
 Build profile artwork runs at 02:27, 08:27, 14:27 and 20:27 UTC, on relevant pushes, and on manual dispatch. The calendar reader uses the timezone in profile.json to include the current local date. It reads GitHub’s public calendar pages for both calendar years. If a date is missing, the build fails before publishing and leaves the last successful artwork in place.
 

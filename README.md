@@ -5,7 +5,7 @@ I make little things for the web. So far I’ve taught a radio to talk back, mad
 
 <img width="100%" src="./assets/stack.svg" alt="My stack • HTML, CSS, JavaScript">
 
-<img width="100%" src="./assets/orbit.svg" alt="Null dodges laser fire above a ringed planet. The cockpit shows contributions over the last year and daily counts for the last seven days.">
+<img width="100%" src="./assets/orbit.svg" alt="Null targets the last seven days of contributions. Taller towers mean more contributions. Days with zero stay empty.">
 
 ## Projects
 
