@@ -1,6 +1,8 @@
 import {readFileSync,writeFileSync} from 'node:fs'
+import {rootPath} from './art.mjs'
 // Render only the small Markdown subset used by this profile.
-const body=readFileSync('README.md','utf8')
+const body=readFileSync(rootPath('README.md'),'utf8')
+ .replaceAll('\r\n','\n')
  .replace(/https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/assets\//g,'./assets/')
  .replace(/^### (.+)$/gm,'<h3>$1</h3>')
  .replace(/^## (.+)$/gm,'<h2>$1</h2>')
@@ -8,7 +10,7 @@ const body=readFileSync('README.md','utf8')
  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
  .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>')
  .split(/\n\n/).map(block=>block.startsWith('<')?block:'<p>'+block+'</p>').join('\n')
-writeFileSync('preview.html',`<!DOCTYPE html><html lang="en"><meta charset="utf-8">
+writeFileSync(rootPath('preview.html'),`<!DOCTYPE html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Null • Profile preview</title>
 <style>

@@ -1,3 +1,6 @@
 .DS_Store
 preview.html
 kip.png
+node_modules/
+*.tmp
+

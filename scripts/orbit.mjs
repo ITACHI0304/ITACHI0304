@@ -1,5 +1,7 @@
-import {days} from './calendar.mjs'
-import {profile,ink,blue,pink,paper,gold,star,save,repeat,path,label,portrait} from './art.mjs'
+import {loadDays} from './calendar.mjs'
+import {profile,ink,blue,pink,paper,gold,star,save,repeat,path,label,portrait,escape} from './art.mjs'
+
+const days=await loadDays()
 
 const total=days.reduce((sum,d)=>sum+d.contributionCount,0)
 const week=days.slice(-7)
@@ -109,7 +111,7 @@ for(const [slot,i] of active.entries()){
 }
 route+=frame(duration-1.16,1670,139,-4)+frame(duration-.99,105,171,-3)+frame(duration,xAt(active[0]??2)-55,166,-3)
 const letter=(s,x,y,w,size,c=gold)=>`<g transform="translate(${x} ${y}) skewX(-12)" font-family="Arial Black,Arial,sans-serif" font-weight="1000" font-size="${size}" text-anchor="middle" stroke-linejoin="round">
- ${[[navy,12,5,7],[dark,10,0,0],[dark,6,0,0],[c,1,0,0]].map(([color,b,dx,dy])=>`<text x="${dx}" y="${dy}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${color}" stroke="${color}" stroke-width="${b}">${s}</text>`).join('')}</g>`
+ ${[[navy,12,5,7],[dark,10,0,0],[dark,6,0,0],[c,1,0,0]].map(([color,b,dx,dy])=>`<text x="${dx}" y="${dy}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${color}" stroke="${color}" stroke-width="${b}">${escape(s)}</text>`).join('')}</g>`
 const cockpit=`<g clip-path="url(#visor)">
  <rect width="380" height="560" fill="${navy}"/>${portrait('Null.webp',-474,-133,892)}
  <g class="gleam">${star(75,203,29)}${star(254,269,16)}</g></g>`+
