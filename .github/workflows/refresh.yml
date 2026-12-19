@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/build.mjs
-      - run: node scripts/bloom.mjs
+      - run: node scripts/orbit.mjs
       - name: Save changed artwork
         run: |
           git add README.md assets
