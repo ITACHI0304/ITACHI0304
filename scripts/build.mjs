@@ -12,23 +12,33 @@ const purple='#ad83ff'
 const palette=[pink,purple,blue,gold]
 const wave=repeat(44,i=>{
  const h=6+Math.abs(Math.sin(i*1.36)*Math.cos(i*.24))*36
- return `<g transform="translate(${236+i*8} 71)"><path d="M0 -${h/2}v${h}" stroke="${i%7?blue:pink}" stroke-width="5" style="animation:beat .${5+i%4}s ease-in-out -${i*.17}s infinite alternate"/></g>`
+ return `<g transform="translate(${236+i*8} 71)"><path d="M0 -${h/2}v${h}" stroke="${i%7?blue:gold}" stroke-width="5" style="animation:beat .${5+i%4}s ease-in-out -${i*.17}s infinite alternate"/></g>`
 })
-const cover=`<defs><linearGradient id="dusk" x2=".2" y2="1"><stop stop-color="#110e28"/><stop offset=".63" stop-color="#3a176f"/><stop offset="1" stop-color="#d445af"/></linearGradient></defs>
+function titleSticker(title){
+ const text=escape(title.toUpperCase())
+ const layers=[[0,12,ink,21],[-2,9,'#004dce',13],[-3,5,blue,11],[0,0,ink,10],[0,0,gold,2]]
+ return `<g transform="translate(43 388) rotate(-4) skewX(-12)" font-family="Arial Black,Arial,sans-serif" font-size="69" font-weight="1000" stroke-linejoin="round">
+ ${path('M-26 -13L30 -22L-12 -63L145 -40L174 -73L209 -47L510 -67L492 -48L570 -45L515 -13L549 17L433 8L401 32L364 12L41 25L57 9Z',blue,ink,8)}
+ ${layers.map(([x,y,c,b])=>`<text x="${x}" y="${y}" textLength="504" lengthAdjust="spacingAndGlyphs" stroke="${c}" stroke-width="${b}" fill="${c}">${text}</text>`).join('')}
+ ${star(185,-51,13)}${star(486,-45,9)}</g>`
+}
+const cover=`<defs><linearGradient id="dusk" x2=".2" y2="1"><stop stop-color="#110e28"/><stop offset=".63" stop-color="#123f9d"/><stop offset="1" stop-color="#2471cd"/></linearGradient></defs>
 <rect width="1200" height="440" fill="url(#dusk)"/><rect width="1200" height="440" fill="url(#dots)"/>`+
 repeat(32,i=>star(i*109%1200,i*i*47%433,2+i%7))+
 repeat(35,i=>`<rect x="${i*28}" y="${325+i*73%116}" width="26" height="145" fill="#20113e"/>`)+
 path('M623 440L845 0H1200V440Z',blue,ink,11)+
-path('M651 440L872 0H1200V440Z','#8e44eb',ink,7)+
-repeat(34,i=>`<path d="M955 224l620 -24v48Z" transform="rotate(${i*10.59} 955 224)" fill="#21104e" opacity=".46"/>`)+
-`<rect x="48" y="43" width="165" height="56" rx="3" fill="${pink}"/><circle cx="74" cy="71" r="10" fill="${ink}"/>`+
+path('M651 440L872 0H1200V440Z','#ffdb22',ink,7)+
+'<clipPath id="rays"><path d="M651 440L872 0H1200V440Z"/></clipPath><g clip-path="url(#rays)">'+
+repeat(34,i=>`<path d="M955 224l620 -24v48Z" transform="rotate(${i*10.59} 955 224)" fill="#ff9d13" opacity=".58"/>`)+'</g>'+
+`<rect x="48" y="43" width="165" height="56" rx="3" fill="${gold}"/><circle cx="74" cy="71" r="10" fill="${ink}"/>`+
+'<rect x="651" width="549" height="440" fill="url(#dots)"/>'+
 label(94,81,28,'ON AIR',ink)+wave+
 portrait('Null.webp',684,4,535)+
 `<g class="glint">${star(1073,195,22)}${star(971,171,11)}</g>`+
 petals(1200,440,16)+
 `<g transform="translate(-5 8)">${headline(username,44,265,680,168,blue,11)}</g>`+
 headline(username,44,265,680,168,paper,7)+
-`<g transform="translate(46 337) rotate(-3)">${path('M-6 9H533L503 73H-6Z',ink)}${path('M0 0H539L509 63H0Z',blue)}${label(30,46,42,profile.title.toUpperCase())}</g>`+
+titleSticker(profile.title)+
 blossom(1170,375,1.6)+blossom(1110,420,1)+blossom(645,354,1.18)+blossom(689,396,.7)
 save('cover',1200,440,username+' • '+profile.title,cover,motion+
 '@keyframes beat{to{transform:scaleY(.36)}} .glint{animation:shine 4s infinite}@keyframes shine{0%,55%,63%,100%{opacity:0}59%{opacity:1}}')

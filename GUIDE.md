@@ -10,9 +10,9 @@ After a push to main, the workflow rebuilds the README and artwork. For a local 
 
 ## Tower Raid
 
-Each of the last seven days has a landing pad. The building height shows that day’s contributions. Days with zero stay empty. Usually one floor equals one contribution. Above 16 contributions in a day, the key adjusts to keep the tallest tower within the panel. Partial floors show the remainder.
+Each tower shows one day of activity over the last week. Taller towers indicate more contributions. The large badges show exact counts, with dates underneath. Empty pads mark days with no activity.
 
-Null targets active dates in order. The matching date lights up red, the tower breaks apart and it rebuilds. The numbers stay visible and reduced motion leaves all towers intact. The yearly total includes anonymized private activity when enabled. No repository names or individual events are collected. Visitors may see different daily placement from the signed-in owner.
+Null targets active dates in order. The matching yellow badge turns cyan, the tower breaks apart and it rebuilds. The numbers stay visible and reduced motion leaves all towers intact. The yearly total includes anonymized private activity when enabled. No repository names or individual events are collected. Visitors may see different daily placement from the signed-in owner.
 
 Build profile artwork runs at 02:27, 08:27, 14:27 and 20:27 UTC, on relevant pushes, and on manual dispatch. The calendar reader uses the timezone in profile.json to include the current local date. It reads GitHub’s public calendar pages for both calendar years. If a date is missing, the build fails before publishing and leaves the last successful artwork in place.
 
