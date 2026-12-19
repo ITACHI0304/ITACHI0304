@@ -16,4 +16,4 @@ Null targets active dates in order. The matching yellow badge turns cyan, the to
 
 Build profile artwork runs at 02:27, 08:27, 14:27 and 20:27 UTC, on relevant pushes, and on manual dispatch. The calendar reader uses the timezone in profile.json to include the current local date. It reads GitHub’s public calendar pages for both calendar years. If a date is missing, the build fails before publishing and leaves the last successful artwork in place.
 
-Run `node scripts/orbit.mjs` with network access to refresh locally. To preview offline, pass the two saved calendar HTML fragments as arguments. Run `node scripts/preview.mjs` to see the result.
+Run `node scripts/orbit.mjs` with network access to refresh locally. To preview offline, pass the two saved calendar HTML fragments as arguments. Run `node scripts/build.mjs` after generating the chart to update the artwork URLs, then `node scripts/preview.mjs` to see the result.
