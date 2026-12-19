@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 // Render only the small Markdown subset used by this profile.
 const body=readFileSync('README.md','utf8')
+ .replace(/https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/main\/assets\//g,'./assets/')
  .replace(/^### (.+)$/gm,'<h3>$1</h3>')
  .replace(/^## (.+)$/gm,'<h2>$1</h2>')
  .replace(/^---$/gm,'<hr>')
