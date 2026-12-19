@@ -13,9 +13,10 @@
       "art": "day.webp",
       "caption": "Stir the petals",
       "lines": [
-        "Make it rain petals",
-        "with your cursor."
-      ]
+        "Stir the petals or summon",
+        "a storm with your cursor."
+      ],
+      "scene": "hanami"
     },
     {
       "title": "Funk",
@@ -23,9 +24,10 @@
       "art": "shift.webp",
       "caption": "Pull the cord",
       "lines": [
-        "Nine comic controls.",
-        "One secret identity."
-      ]
+        "Pull the cord to switch",
+        "nine controls to night mode."
+      ],
+      "scene": "funk"
     },
     {
       "title": "Retro Podcast",
@@ -33,9 +35,10 @@
       "art": "Null.webp",
       "caption": "Take the mic",
       "lines": [
-        "Send a voice note.",
-        "Meet both hosts."
-      ]
+        "Send a voice note and hear",
+        "Kip or Null talk back."
+      ],
+      "scene": "radio"
     }
   ],
   "timezone": "Asia/Kolkata",

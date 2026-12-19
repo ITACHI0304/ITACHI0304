@@ -5,12 +5,12 @@ I make little things for the web. So far I’ve taught a radio to talk back, mad
 
 <img width="100%" src="./assets/stack.svg" alt="My stack • HTML, CSS, JavaScript">
 
-<img width="100%" src="./assets/skyline.svg" alt="Midnight Run — Null runs across eight weeks of rooftops. Each roof shows one day of activity. The calendar below covers the full year, including anonymized private contributions.">
+<img width="100%" src="./assets/bloom.svg" alt="GitHub contributions over the last year and daily counts for the last seven days. Taller flowers mark busier days.">
 
 ## Projects
 
 <p align="center">
-  <a href="https://github.com/ITACHI0304/hanami-blossom"><img width="32%" src="./assets/panel-0.svg" alt="Hanami Blossom — Stir the petals"></a>
-  <a href="https://github.com/ITACHI0304/Funk"><img width="32%" src="./assets/panel-1.svg" alt="Funk — Pull the cord"></a>
-  <a href="https://github.com/ITACHI0304/Retro-Podcast"><img width="32%" src="./assets/panel-2.svg" alt="Retro Podcast — Take the mic"></a>
+  <a href="https://github.com/ITACHI0304/hanami-blossom"><img width="100%" src="./assets/panel-0.svg" alt="Hanami Blossom — Stir the petals or summon a storm with your cursor."></a>
+  <a href="https://github.com/ITACHI0304/Funk"><img width="100%" src="./assets/panel-1.svg" alt="Funk — Pull the cord to switch nine controls to night mode."></a>
+  <a href="https://github.com/ITACHI0304/Retro-Podcast"><img width="100%" src="./assets/panel-2.svg" alt="Retro Podcast — Send a voice note and hear Kip or Null talk back."></a>
 </p>

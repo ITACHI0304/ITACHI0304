@@ -35,57 +35,63 @@ save('cover',1200,440,username+' • '+profile.title,cover,motion+
 
 const circle=(x,y,r,c,s='none',b=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${b}"/>`
 const d=(shape,c)=>path(shape,c,ink,5)
-const eyes=y=>[-19,19].map(x=>circle(x,y,11,ink)+circle(x+3,y-4,4,paper)).join('')
-const cat=d('M-55 4L-54 -62L-24 -43Q0 -51 22 -43L52 -65L55 2Q50 36 0 36Q-54 34 -55 4','#ff8b48')+
- path('M-44 -46L-42 -27L-29 -36ZM43 -47L41 -27L28 -35Z',pink)+
- path('M-14 -43L-9 -29L-4 -45L3 -28L9 -44',ink)+eyes(-15)+
- path('M-13 1Q-7 12 0 3Q8 13 14 0M-37 -4L-65 -9M37 -4L65 -9','none',ink,4)+
- d('M-55 17L0 23L55 17L47 63L-44 63Z','#ffbe6a')+label(1,53,32,'</>',ink,'middle')+
- circle(-35,19,10,paper,ink,4)+circle(35,19,10,paper,ink,4)
-const slime=d('M-61 36Q-63 24 -51 17Q-41 -46 0 -44Q46 -45 50 18Q77 53 41 55H-40Q-64 55 -61 36Z',blue)+
- d('M-52 -21Q-12 -71 12 -63Q42 -58 50 -30L17 -34Q15 6 -2 -28L-44 -16Z',purple)+
- circle(29,-62,13,pink,ink,4)+eyes(3)+path('M-13 20Q0 49 15 20Z',ink)+
- `<g transform="translate(50 12) rotate(19)">${d('M-6 -20H6V41Q0 53 -6 41Z',gold)}${d('M-11 -21Q-28 -34 8 -65Q4 -54 14 -41Q20 -27 10 -21Z',pink)}</g>`
-const coffee=d('M28 -17H57Q82 16 44 37H24V22H45Q66 0 44 -2H22Z',paper)+
- d('M-51 -32H45L37 47Q-4 63 -42 47Z',gold)+d('M-59 -21L-52 -44H45L54 -21Z',paper)+
- path('M-41 -8H-4V14H-33ZM1 -8H39L32 14H1Z',ink)+
- path('M-31 7L-23 -3M-21 7L-13 -3M11 7L19 -3M21 7L29 -3','none',blue,4)+
- label(-4,43,29,'JS',ink,'middle')+d('M-11 -74H17L1 -54H21L-13 -29L-5 -48H-24Z',gold)
-const badges={HTML:[cat,'#ff9a61','Tag, you’re it!'],CSS:[slime,blue,'One more px.'],JavaScript:[coffee,gold,'Runs on coffee.']}
+const shield=(base,light,mark)=>path('M-52 -57H52L42 49L0 61L-42 49Z',base,paper,6)+
+ path('M0 -46H41L33 41L0 50Z',light)+path(mark,paper)
+const html=shield('#e34f26','#ff6935','M-32 -34H33L31 -20H-17L-16 -6H30L26 32L0 40L-26 32L-28 12H-14L-13 22L0 26L13 22L15 8H-29Z')
+const css=shield('#1467b3','#27a6e5','M-32 -34H33L27 32L0 40L-27 32L-29 13H-15L-14 22L0 26L14 22L15 7H-15L-16 -6H17L18 -20H-31Z')
+const js=`<rect x="-53" y="-53" width="106" height="106" fill="#f7df1e" stroke="${paper}" stroke-width="6"/>`+
+ label(43,40,60,'JS',ink,'end')
+const badges={HTML:[html,'#ff8b5e','Tag, you’re it!'],CSS:[css,blue,'One more px.'],JavaScript:[js,gold,'Runs on coffee.']}
 const rows=Math.ceil(skills.length/3)
-save('stack',1200,rows*194,'My skills',repeat(rows,r=>{
+save('stack',1200,rows*176,'My skills',repeat(rows,r=>{
  const items=skills.slice(r*3,r*3+3),w=1200/items.length
- return `<g transform="translate(0 ${194*r})"><rect width="1200" height="194" fill="${ink}"/>${items.map((s,i)=>{
+ return `<g transform="translate(0 ${176*r})"><rect width="1200" height="176" fill="${ink}"/>${items.map((s,i)=>{
  const [icon,c,joke]=badges[s]||[familiar(0,0,1,purple,s.slice(0,2)),purple,'New skill!']
  return `<g transform="translate(${i*w} 0)" stroke-linejoin="round">
- ${path('M28 7H'+(w+11)+'L'+(w-28)+' 187H-11Z',c)}
- ${path('M32 12H'+(w+5)+'L'+(w-32)+' 182H-5Z','#21173a')}
- ${path('M31 10H193L93 185H-6Z',c+'33')}
- ${star(45,133,9,c)}${star(157,38,10,paper)}
- <g transform="translate(93 99)"><g style="animation:bounce ${1+i*.15}s ease-in-out -${i*.48}s alternate infinite">${icon}</g></g>
- ${headline(s,174,96,Math.min(s.length*34,w-225),46,c,1.6)}
- ${label(171,136,22,joke,paper)}</g>`
+ ${path('M28 7H'+(w+9)+'L'+(w-20)+' 169H-6Z',c)}
+ ${path('M32 12H'+(w+3)+'L'+(w-25)+' 164H0Z','#21173a')}
+ ${path('M32 12H180L108 164H0Z',c+'33')}
+ ${path('M16 101L38 84L15 64L57 65L46 23L90 45L148 17L135 71L169 85L138 98L153 148L97 129L52 157L57 114Z',c)}
+ <g transform="translate(90 87)"><g style="animation:tilt ${2+i*.2}s ease-in-out -${i*.6}s infinite alternate">${icon}</g></g>
+ ${star(44,133,9,paper)}${star(150,34,12,c)}
+ ${headline(s,167,88,Math.min(s.length*36,w-203),47,c,1.4)}
+ ${label(164,128,23,joke,paper)}</g>`
  }).join('')}</g>`
-}),'@keyframes bounce{from{transform:rotate(-5deg) translateY(-4px)}to{transform:rotate(5deg) translateY(7px)}}')
-projects.forEach(({title,lines,art,caption},i)=>{
+}),'@keyframes tilt{from{transform:rotate(-7deg)}to{transform:rotate(4deg) translateY(-3px)}}')
+const pointer=d('M0 0L5 73L24 55L41 85L57 76L40 47L68 43Z',paper)
+const hanami=blossom(960,85,1.65)+blossom(1032,162,1.2)+blossom(1089,62,.72)+petals(232,245,6)+'<g transform="translate(930 0)">'+petals(174,245,7)+'</g>'+
+ '<g transform="translate(957 89)"><g class="cursor">'+pointer+'</g></g>'
+const funk=`<g transform="translate(921 71) rotate(-8 84 50)">
+<rect width="173" height="100" rx="50" fill="${ink}" stroke="${paper}" stroke-width="7"/>
+<g class="toggle">${circle(49,50,38,gold)}${circle(36,43,5,ink)}${circle(62,43,5,ink)}${path('M33 57Q49 78 65 57','none',ink,5)}</g></g>`+
+ path('M934 42L912 21M914 67L885 59M1074 189L1097 210M1101 166L1125 174','none',paper,8)
+const radio=repeat(15,i=>{
+ const h=24+Math.abs(Math.sin(1.4*i)*Math.cos(i*.39))*107
+ return `<g transform="translate(${906+14*i} 126)"><path d="M0 -${h/2}v${h}" stroke="${ink}" stroke-width="9" stroke-linecap="round" style="animation:beat .${3+i%4}s ease-in-out -${i*.16}s infinite alternate"/></g>`
+})+circle(942,43,10,'#ff2255')+label(965,52,27,'ON AIR')
+const effects={hanami,funk,radio}
+const fx=motion+`
+@keyframes beat{to{transform:scaleY(.24)}}
+.cursor{animation:trace 4s ease-in-out infinite}
+@keyframes trace{0%,100%{transform:translate(-13px,-15px)}45%,60%{transform:translate(70px,52px)}}
+.toggle{animation:slide 3.2s ease-in-out infinite}
+@keyframes slide{0%,38%,100%{transform:translateX(0)}48%,90%{transform:translateX(75px)}}
+.open{animation:pop 2s ease-in-out infinite}
+@keyframes pop{50%{transform:translate(6px,-6px)}}`
+projects.forEach(({title,lines,art,caption,scene},i)=>{
  const c=palette[i%4]
- const rays=repeat(31,j=>`<path transform="rotate(${j*11.61} 200 170)" d="M200 170l500 -25v50Z" fill="#fff" opacity=".28"/>`)
- const effect=[
-  petals(400,290,15)+blossom(43,251,1.25)+blossom(386,213,.85),
-  '<g class="spark">'+star(253,163,26)+star(298,184,16)+path('M354 31L308 112H342L322 156L389 78H356Z',gold,ink,5)+'</g>',
-  '<g transform="translate(-110 189) scale(.48)">'+wave+'</g>'
- ][i]||''
- const scene=i===2?repeat(16,j=>path('M0 '+(j*19)+'h400','none','#402066',9)):rays
+ const rays=repeat(27,j=>`<path transform="rotate(${j*13.33} 153 127)" d="M153 127l411 -29v58Z" fill="#fff" opacity=".32"/>`)
  const copy=lines||[caption,'']
- save('panel-'+i,400,488,title,`<rect width="400" height="488" fill="${c}"/>${scene}<rect width="400" height="488" fill="url(#dots)"/>`+
- portrait(art,i===1?-12:27,3,i===1?404:366)+effect+
- path('M0 287L400 249V488H0Z',ink)+path('M0 287L400 249','none',paper,6)+
- headline(title.toUpperCase(),20,327,Math.min(356,title.length*44),52,c,2)+
- label(22,371,29,copy[0],paper)+label(22,405,29,copy[1],paper)+
- path('M0 436L400 419V488H0Z',c)+label(21,469,25,'VIEW REPO')+
- path('M327 454H371M356 440L371 454L356 468','none',ink,6)+
- d('M0 0H105L86 61H0Z',paper)+label(15,43,33,'#'+String(i+1).padStart(2,'0')),
- motion+'@keyframes beat{to{transform:scaleY(.2)}}.spark{animation:pulse 1.6s infinite alternate}@keyframes pulse{to{opacity:.24}}')
+ save('panel-'+i,1200,250,title+' • '+copy.join(' '),
+ `<rect width="1200" height="250" fill="${c}"/>${rays}<rect width="1200" height="250" fill="url(#dots)"/>`+
+ portrait(art,6,-12,310)+
+ path('M325 0H906L837 250H256Z',ink,paper,7)+
+ label(351,52,26,'ISSUE '+String(i+1).padStart(2,'0'),c)+
+ headline(title.toUpperCase(),331,127,Math.min(490,title.length*55),66,c,2)+
+ label(321,177,34,copy[0],paper)+label(310,218,34,copy[1],paper)+
+ (effects[scene]||star(1005,120,54))+
+ path('M1110 250L1158 0H1200V250Z',ink)+
+ `<g class="open">${path('M1143 149L1180 112M1145 112H1180V147','none',paper,7)}</g>`,fx)
 })
 
 writeFileSync('README.md',`<!-- Generated by scripts/build.mjs. Edit profile.json. -->
@@ -95,11 +101,11 @@ ${intro}
 
 <img width="100%" src="./assets/stack.svg" alt="My stack • ${skills.join(', ')}">
 
-<img width="100%" src="./assets/skyline.svg" alt="Midnight Run — Null runs across eight weeks of rooftops. Each roof shows one day of activity. The calendar below covers the full year, including anonymized private contributions.">
+<img width="100%" src="./assets/bloom.svg" alt="GitHub contributions over the last year and daily counts for the last seven days. Taller flowers mark busier days.">
 
 ## Projects
 
 <p align="center">
-${projects.map(({title,repo,caption},i)=>`  <a href="https://github.com/${username}/${repo}"><img width="32%" src="./assets/panel-${i}.svg" alt="${escape(title+' — '+caption)}"></a>`).join('\n')}
+${projects.map(({title,repo,caption,lines},i)=>`  <a href="https://github.com/${username}/${repo}"><img width="100%" src="./assets/panel-${i}.svg" alt="${escape(title+' — '+(lines?.join(' ')||caption))}"></a>`).join('\n')}
 </p>
 `)
