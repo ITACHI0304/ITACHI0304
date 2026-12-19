@@ -11,6 +11,7 @@ const line=(d,c,w)=>path(d,'none',c,w)
 const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
 const defs=`<defs>
  <linearGradient id="void" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#080923"/><stop offset=".6" stop-color="#0c2c74"/><stop offset="1" stop-color="#287edc"/></linearGradient>
+ <linearGradient id="moonlight" x2=".15" y2="1"><stop stop-color="#fff"/><stop offset=".56" stop-color="#c2faff"/><stop offset="1" stop-color="#59cdff"/></linearGradient>
  <radialGradient id="halo"><stop offset=".68" stop-color="#86fbff" stop-opacity=".85"/><stop offset="1" stop-color="#39aaff" stop-opacity="0"/></radialGradient>
  <pattern id="screen" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0h16v16H0Z" fill="none"/><circle cx="4" cy="4" r="2.5" fill="#060b2e" opacity=".45"/><circle cx="12" cy="12" r="2.5" fill="#060b2e" opacity=".45"/></pattern>
  <linearGradient id="sun" x2=".18" y2="1"><stop stop-color="#fff1ae"/><stop offset=".3" stop-color="#ffc638"/><stop offset=".6" stop-color="#fa7468"/><stop offset="1" stop-color="#4c2eab"/></linearGradient>
@@ -36,7 +37,8 @@ const planet=`<g transform="translate(1105 310) scale(.63) rotate(-21)">
  </g>${rings(true)}${star(-316,28,19)}${star(282,32,13)}</g>`
 const space=`<rect width="1440" height="555" fill="url(#void)"/><rect width="1440" height="555" fill="url(#screen)"/>`+
  repeat(109,i=>star(300+i*191%1140,i*i*41%464,i%11===0?9:i%3+1,i%2?blue:paper))+
- circle(556,153,36,'#9be9ff')+circle(568,148,35,'#102b6c')+planet+
+ path('M552 112A40 40 0 1 0 593 173A35 35 0 0 1 552 112Z','url(#moonlight)','#d5fcff',1.6)+
+ star(576,134,9,white)+planet+
  repeat(17,i=>`<g transform="translate(${380+i*167%1270} ${i*77%546-62}) rotate(-16)">
  <g style="animation:rush ${.52+(i%9)/11}s linear -${i*.17}s infinite">
  ${path('M0 0h'+(50+i*37%240)+'l-41 '+(1+i%3)+'Z',i%3?'#f3dcff61':'#53ffff99')}</g></g>`)
@@ -118,6 +120,7 @@ const cockpit=`<g clip-path="url(#visor)">
  blossom(70,489,1.32)+blossom(155,516,.8)+blossom(24,417,.67)
 const hero=`<g class="pilot"><g transform="scale(.48)">
  ${ship}${outline('M-28 38H28L19 69H-19Z',navy)}${line('M-16 65H16',blue,8)}</g></g>`
+const badge='M-57 574H64L55 639H-66Z'
 function building({date,contributionCount:n},i,readout=false){
  const h=n/unit*floorHeight,x=xAt(i)
  const short=new Date(date).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})
@@ -133,8 +136,10 @@ function building({date,contributionCount:n},i,readout=false){
  const roof=outline('M-55 0L-27 -12H55L27 0Z',n?'#94ecff':'#46578c',2)
  const slot=active.indexOf(i)
  if(readout) return `<g transform="translate(${x} 0)" style="--delay:${slot*2.6}s"><title>${date} · ${n}</title>
- ${path('M-58 573H65L56 640H-67Z',n?gold:'#304675')}
-${n?'<path class="lit effect" d="M-58 573H65L56 640H-67Z" fill="'+blue+'" stroke="'+white+'" stroke-width="5"/>':''}
+ <g stroke-linejoin="round">
+ <g transform="translate(2 5)">${path(badge,n?'#bc691a':'#182b58')}</g>
+ ${path(badge,n?gold:'#304675',n?'#fff4b0':'#708bc4',3)}
+ ${n?`<path class="lit effect" d="${badge}" fill="${blue}" stroke="${white}" stroke-width="5"/>`:''}</g>
  ${label(0,628,Math.min(60,162/String(n).length),String(n),n?ink:'#d6e2ff','middle')}
  ${label(0,688,34,short,'#c3dfff','middle')}</g>`
  return `<g transform="translate(${x} 0)" style="--delay:${slot*2.6}s">
