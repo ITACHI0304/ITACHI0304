@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="146" viewBox="0 0 1200 146">
+<title>Tech stack</title>
+<defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#161122" opacity=".24"/><circle cx="7" cy="7" r="1.6" fill="#161122" opacity=".24"/></pattern></defs>
+<style>@keyframes bob{to{transform:translateY(-6px)}} @media(prefers-reduced-motion:reduce){*{animation:none!important}.effect{display:none}}</style>
+<g transform="translate(0 0)"><rect width="1200" height="146" fill="#161122"/><g transform="translate(0 0)"><path d="M45 9H435L391 137H0Z" fill="#ff865e" stroke="none" stroke-width="0"/>
+ <path d="M49 15H427L387 131H9Z" fill="#241740" stroke="none" stroke-width="0"/>
+ <g transform="translate(47 99) scale(0.8)"><path d="M0 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0Q-1 -1 0 -14" fill="#ff865e" stroke="none" stroke-width="0"/></g><g transform="translate(167 34) scale(1)"><path d="M0 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0Q-1 -1 0 -14" fill="#ff865e" stroke="none" stroke-width="0"/></g>
+ <g style="animation:bob 1.5s ease-in-out -0s alternate infinite"><g transform="translate(108 76) scale(1 1)" stroke-linejoin="round">
+ <path d="M-25 21Q-43 10 -84 20L-64 28L-82 44Q-56 30 -30 39Z" fill="#ff345c" stroke="#161122" stroke-width="5"/>
+ <path d="M-39 -13Q-69 -21 -50 -53Q-47 -31 -23 -34M39 -13Q69 -21 50 -53Q47 -31 23 -34" fill="#ff865e" stroke="#161122" stroke-width="5"/><path d="M-44 0C-44 -55 44 -55 44 0L49 45L25 36L8 49L-10 38L-33 47L-32 30Q-46 21 -44 0Z" fill="#161122" stroke="#fff9ff" stroke-width="3"/>
+ <path d="M-42 -21Q0 -34 42 -21L45 -5Q0 -15 -45 -5Z" fill="#ff865e" stroke="none" stroke-width="0"/>
+ <path d="M-31 0L-6 7Q-29 22 -31 0M31 0L6 7Q29 22 31 0" fill="#59ebff" stroke="none" stroke-width="0"/>
+ <path d="M-40 16Q0 30 41 16L44 31Q0 45 -40 28Z" fill="#ff865e" stroke="#161122" stroke-width="3"/>
+ <text x="0" y="-11" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="19" fill="#161122" text-anchor="middle">&lt;/></text></g></g>
+ <text x="182" y="58" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="19" fill="#ff865e" text-anchor="start">MARKUP</text>
+ <text x="179" y="102" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="42" fill="#fff9ff" text-anchor="start">HTML</text></g><g transform="translate(400 0)"><path d="M45 9H435L391 137H0Z" fill="#59ebff" stroke="none" stroke-width="0"/>
+ <path d="M49 15H427L387 131H9Z" fill="#241740" stroke="none" stroke-width="0"/>
+ <g transform="translate(47 99) scale(0.8)"><path d="M0 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0Q-1 -1 0 -14" fill="#59ebff" stroke="none" stroke-width="0"/></g><g transform="translate(167 34) scale(1)"><path d="M0 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0Q-1 -1 0 -14" fill="#59ebff" stroke="none" stroke-width="0"/></g>
+ <g style="animation:bob 1.5s ease-in-out -0.5s alternate infinite"><g transform="translate(108 76) scale(1 1)" stroke-linejoin="round">
+ <path d="M-25 21Q-43 10 -84 20L-64 28L-82 44Q-56 30 -30 39Z" fill="#ff345c" stroke="#161122" stroke-width="5"/>
+ <path d="M-39 -13Q-69 -21 -50 -53Q-47 -31 -23 -34M39 -13Q69 -21 50 -53Q47 -31 23 -34" fill="#59ebff" stroke="#161122" stroke-width="5"/><path d="M-44 0C-44 -55 44 -55 44 0L49 45L25 36L8 49L-10 38L-33 47L-32 30Q-46 21 -44 0Z" fill="#161122" stroke="#fff9ff" stroke-width="3"/>
+ <path d="M-42 -21Q0 -34 42 -21L45 -5Q0 -15 -45 -5Z" fill="#59ebff" stroke="none" stroke-width="0"/>
+ <path d="M-31 0L-6 7Q-29 22 -31 0M31 0L6 7Q29 22 31 0" fill="#59ebff" stroke="none" stroke-width="0"/>
+ <path d="M-40 16Q0 30 41 16L44 31Q0 45 -40 28Z" fill="#59ebff" stroke="#161122" stroke-width="3"/>
+ <text x="0" y="-11" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="19" fill="#161122" text-anchor="middle">#</text></g></g>
+ <text x="182" y="58" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="19" fill="#59ebff" text-anchor="start">STYLE</text>
+ <text x="179" y="102" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="42" fill="#fff9ff" text-anchor="start">CSS</text></g><g transform="translate(800 0)"><path d="M45 9H435L391 137H0Z" fill="#ffda22" stroke="none" stroke-width="0"/>
+ <path d="M49 15H427L387 131H9Z" fill="#241740" stroke="none" stroke-width="0"/>
+ <g transform="translate(47 99) scale(0.8)"><path d="M0 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0Q-1 -1 0 -14" fill="#ffda22" stroke="none" stroke-width="0"/></g><g transform="translate(167 34) scale(1)"><path d="M0 -14Q1 -1 10 0Q1 1 0 14Q-1 1 -10 0Q-1 -1 0 -14" fill="#ffda22" stroke="none" stroke-width="0"/></g>
+ <g style="animation:bob 1.5s ease-in-out -1s alternate infinite"><g transform="translate(108 76) scale(1 1)" stroke-linejoin="round">
+ <path d="M-25 21Q-43 10 -84 20L-64 28L-82 44Q-56 30 -30 39Z" fill="#ff345c" stroke="#161122" stroke-width="5"/>
+ <path d="M-39 -13Q-69 -21 -50 -53Q-47 -31 -23 -34M39 -13Q69 -21 50 -53Q47 -31 23 -34" fill="#ffda22" stroke="#161122" stroke-width="5"/><path d="M-44 0C-44 -55 44 -55 44 0L49 45L25 36L8 49L-10 38L-33 47L-32 30Q-46 21 -44 0Z" fill="#161122" stroke="#fff9ff" stroke-width="3"/>
+ <path d="M-42 -21Q0 -34 42 -21L45 -5Q0 -15 -45 -5Z" fill="#ffda22" stroke="none" stroke-width="0"/>
+ <path d="M-31 0L-6 7Q-29 22 -31 0M31 0L6 7Q29 22 31 0" fill="#59ebff" stroke="none" stroke-width="0"/>
+ <path d="M-40 16Q0 30 41 16L44 31Q0 45 -40 28Z" fill="#ffda22" stroke="#161122" stroke-width="3"/>
+ <text x="0" y="-11" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="19" fill="#161122" text-anchor="middle">JS</text></g></g>
+ <text x="182" y="58" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="19" fill="#ffda22" text-anchor="start">LOGIC</text>
+ <text x="179" y="102" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="33.5" fill="#fff9ff" text-anchor="start">JavaScript</text></g></g>
+<rect x="4" y="4" width="1192" height="138" stroke="#161122" stroke-width="8" fill="none"/></svg>
