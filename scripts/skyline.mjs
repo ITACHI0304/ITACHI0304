@@ -18,7 +18,7 @@ async function calendar(){
  })
  const data=await response.json()
  if(!response.ok||data.errors) throw Error(JSON.stringify(data.errors||response.status))
- return data.user.contributionsCollection.contributionCalendar.weeks.flatMap(w=>w.contributionDays)
+ return data.data.user.contributionsCollection.contributionCalendar.weeks.flatMap(w=>w.contributionDays)
 }
 const days=(await calendar()).slice(-365)
 if(days.length!==365||days.some(({date,contributionCount:n},i)=>!Number.isSafeInteger(n)||n<0||Date.parse(date)!==Date.parse(days[0].date)+i*86400000)) throw Error('Missing or invalid contribution counts')
