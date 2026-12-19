@@ -64,6 +64,8 @@ ${intro}
 
 <img width="100%" src="./assets/stack.svg" alt="My stack • ${skills.join(', ')}">
 
+<img width="100%" src="./assets/skyline.svg" alt="Midnight Run — Null crosses a year of GitHub activity. Each tile is a day, and tower height reflects contributions.">
+
 ## Projects
 
 <p align="center">

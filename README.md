@@ -5,6 +5,8 @@ I build playful interfaces for the web. My favorite details are the ones you can
 
 <img width="100%" src="./assets/stack.svg" alt="My stack • HTML, CSS, JavaScript">
 
+<img width="100%" src="./assets/skyline.svg" alt="Midnight Run — Null crosses a year of GitHub activity. Each tile is a day, and tower height reflects contributions.">
+
 ## Projects
 
 <p align="center">
