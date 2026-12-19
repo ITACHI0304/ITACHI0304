@@ -1,10 +1,43 @@
 {
   "username": "ITACHI0304",
-  "intro": "I build playful interfaces for the web. My favorite details are the ones you can mess with — a cord that switches radio hosts, a mic that talks back, or petals that follow your cursor.",
-  "skills": ["HTML", "CSS", "JavaScript"],
+  "intro": "I make little things for the web. So far I’ve taught a radio to talk back, made a switch change personalities, and put a cherry blossom storm inside a browser.",
+  "skills": [
+    "HTML",
+    "CSS",
+    "JavaScript"
+  ],
   "projects": [
-    {"title":"Hanami Blossom", "repo":"hanami-blossom", "art":"day.webp", "caption":"Stir the petals"},
-    {"title":"Funk", "repo":"Funk", "art":"shift.webp", "caption":"Pull the cord"},
-    {"title":"Retro Podcast", "repo":"Retro-Podcast", "art":"Null.webp", "caption":"Take the mic"}
-  ]
+    {
+      "title": "Hanami Blossom",
+      "repo": "hanami-blossom",
+      "art": "day.webp",
+      "caption": "Stir the petals",
+      "lines": [
+        "Make it rain petals",
+        "with your cursor."
+      ]
+    },
+    {
+      "title": "Funk",
+      "repo": "Funk",
+      "art": "shift.webp",
+      "caption": "Pull the cord",
+      "lines": [
+        "Nine comic controls.",
+        "One secret identity."
+      ]
+    },
+    {
+      "title": "Retro Podcast",
+      "repo": "Retro-Podcast",
+      "art": "Null.webp",
+      "caption": "Take the mic",
+      "lines": [
+        "Send a voice note.",
+        "Meet both hosts."
+      ]
+    }
+  ],
+  "timezone": "Asia/Kolkata",
+  "title": "Goofy Engineer"
 }

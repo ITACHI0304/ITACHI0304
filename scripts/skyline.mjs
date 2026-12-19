@@ -1,34 +1,10 @@
-import {readFileSync} from 'node:fs'
+import {days} from './calendar.mjs'
 import {profile,ink,blue,pink,paper,star,save,repeat,path,label} from './art.mjs'
-
-// GitHub Actions reads public daily counts. An exported calendar is useful offline.
-async function calendar(){
- if(process.argv[2]){
-  const html=readFileSync(process.argv[2],'utf8')
-  const counts=new Map([...html.matchAll(/for="(contribution-day-component-[^"]+)"[^>]*>(No|[\d,]+) contributions? on/g)].map(([,id,n])=>[id,n==='No'?0:Number(n.replaceAll(',',''))]))
-  return [...html.matchAll(/data-date="([\d-]+)" id="([^"]+)"/g)].map(([,date,id])=>({date,contributionCount:counts.get(id)})).sort((a,b)=>a.date.localeCompare(b.date))
- }
- const response=await fetch('https://api.github.com/graphql',{
-  method:'POST',headers:{Authorization:'Bearer '+process.env.GITHUB_TOKEN,'Content-Type':'application/json'},
-  body:JSON.stringify({query:`query($login:String!){
-   user(login:$login){contributionsCollection{contributionCalendar{
-    weeks{contributionDays{date contributionCount}}
-   }}}
-  }`,variables:{login:profile.username}})
- })
- const data=await response.json()
- if(!response.ok||data.errors) throw Error(JSON.stringify(data.errors||response.status))
- return data.data.user.contributionsCollection.contributionCalendar.weeks.flatMap(w=>w.contributionDays)
-}
-const days=(await calendar()).slice(-365)
-if(days.length!==365||days.some(({date,contributionCount:n},i)=>!Number.isSafeInteger(n)||n<0||Date.parse(date)!==Date.parse(days[0].date)+i*86400000)) throw Error('Missing or invalid contribution counts')
 const total=days.reduce((a,d)=>a+d.contributionCount,0)
-const first=new Date(days[0].date).getUTCDay()
 const peak=Math.max(1,...days.map(d=>d.contributionCount))
-const cells=days.map(({date,contributionCount:n},i)=>{
- const week=Math.floor((first+i)/7),day=(first+i)%7
- const h=n?Math.round(24+80*Math.log1p(n)/Math.log1p(peak)):0
- return {date,n,week,day,h,x:151+19.5*week-19*day,y:218+2.4*week+13*day}
+const cells=days.slice(-56).map(({date,contributionCount:n},i)=>{
+ const col=i%14,row=Math.floor(i/14)
+ return {date,n,col,row,x:220+65*col-49*row,y:285+5*col+24*row,h:n?Math.round(23+119*Math.log1p(n)/Math.log1p(peak)):0}
 })
 const violet='#bd95ff'
 const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
@@ -50,38 +26,50 @@ function pagoda(x,y,k){
  path('M0 -5Q-39 24 -62 9L-50 22H50L62 9Q39 24 0 -5Z',ink)+
  path('M-50 22H50','none','#ae59ae',2)+'</g>')+'</g>'
 }
-const backdrop=sky+pagoda(1058,98,1.28)+pagoda(503,175,.65)+
+const backdrop=sky+pagoda(1117,100,1.17)+pagoda(503,175,.65)+
  repeat(86,i=>{
  const y=183+i*1.32+(i*53%49)
  return path(`M${i*14} ${y}h16v160h-16Z`,'#171338')+path(`M${i*14+4} ${y+8}v37`,'none',i%3?'#4e3677':pink,2)
- })+path('M0 309L1200 382V480H0Z','#100e27')+
- path('M0 90Q74 123 161 176L228 171L304 203L215 183L156 194L90 146L0 142Z',ink)+
- repeat(84,i=>circle(i*3,112+i*.95+Math.cos(i*2)*21,4+i%10,['#832267','#c24885',pink,'#ffa6d9'][i%4]))
-function tower({x,y,n,h,date,week,day}){
- const roof=n?(n===peak?blue:n>peak/3?pink:violet):['#33275e','#42336e','#392c65'][(week+day)%3]
- const height=h+9
- return `<g transform="translate(${x} ${y.toFixed(1)})"><title>${date} · ${n}</title>`+
- path(`M-18.6 5.1v-${height}l18.8 2.3v${height}Z`,n?'#8434a6':'#231843')+
- path(`M.2 7.4v-${height}l18.4 -12.5v${height}Z`,n?'#29205d':'#17132e')+
- `<g transform="translate(0 -${height})">`+
- path('M-18.6 5.1L-.2 -7.4L18.6 -5.1L.2 7.4Z',roof,n?paper:'#655090',n?1.4:.65)+
- (n?repeat(Math.floor(h/8),i=>path('M-16 '+(12+i*8)+'l13 1.6m6 -2l13 -8.8','none',i%4?roof:paper,2.7))+
- path('M0 8v'+h,'none',roof,1.8)+star(0,0,5):'')+'</g></g>'
+ })+path('M0 310L1200 380V480H0Z','#100e27')+
+ repeat(110,i=>path('M'+(i*151%1200)+' '+(333+i*31%137)+'h'+(13+i%37),'none',['#493475','#2d2452','#392a60'][i%3],2))+
+ path('M0 139Q74 123 161 176L228 171L304 203L215 183L156 194L90 146L0 142Z',ink)+
+ repeat(84,i=>circle(i*3,150+i*.7+Math.cos(i*2)*21,4+i%10,['#832267','#c24885',pink,'#ffa6d9'][i%4]))
+const color=n=>n===0?'#423668':n>=peak?blue:n>=peak*.5?pink:violet
+function tower({x,y,n,h,date,row,col}){
+ const c=color(n)
+ const roof=n?c:['#41396d','#4d427c','#393664'][(col+row)%3]
+ const left=n?'#552b86':'#201840'
+ const right=n?'#272156':'#151333'
+ const wall=h+21
+ return `<g transform="translate(${x} ${y-h})"><title>${date} · ${n}</title>`+
+ path(`M-55 9l63 5v${wall}l-63 -5Z`,left,ink,2)+
+ path(`M8 14l47 -23v${wall}l-47 23Z`,right,ink,2)+
+ (n?repeat(Math.floor(wall/10),i=>
+ path('M-49 '+(16+i*10)+'l51 4m12 -2l35 -17','none',i%4===3?'#c49fff':c,4))+
+ repeat(5,i=>path('M'+(-42+i*10)+' 14v'+(wall-6),'none',left,3))+
+ path('M8 14v'+wall,'none',c,2):path('M-51 17l54 4m10 -2l38 -19','none','#665199',2))+
+ path('M-55 9L-8 -14L55 -9L8 14Z',roof,n?paper:'#8576b9',1.6)+
+ (n?`<g transform="skewX(-25)">${label(0,7,20,String(n),ink,'middle')}</g>`:
+ path('M-41 8L-6 -9L41 -6','none','#685f98',1.4))+'</g>'
 }
-// Pick one roof per week and jump between roof centers. The scarf and limbs
-// have their own animation cycles so the runner keeps moving on level tiles.
-const route=Array.from({length:53},(_,w)=>cells.filter(c=>c.week===w).sort((a,b)=>b.h-a.h||Math.abs(a.day-4)-Math.abs(b.day-4))[0])
+// Jump to the highest roof in each column of the roof grid.
+const route=Array.from({length:14},(_,i)=>cells.filter(c=>c.col===i).sort((a,b)=>b.h-a.h||Math.abs(a.row-2)-Math.abs(b.row-2))[0])
 const frame=(t,x,y)=>`${t.toFixed(3)}%{transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)}`
 const jumps=route.map(({x,y,h},i)=>{
- const prev=route[i-1],top=y-h-10
- let css=frame(100*i/52,x,top)
- if(prev&&(prev.h||h||Math.abs(x-prev.x)>35)){
-  css=frame(100*(i-.5)/52,(x+prev.x)/2,Math.min(top,prev.y-prev.h-10)-24)+css
+ const prev=route[i-1],top=y-h-2
+ let css=frame(100*i/13,x,top)
+ if(prev){
+  const last=prev.y-prev.h-2
+  for(let j=7;j>0;j--){
+   const t=j/8
+   const lift=4*t*(1-t)*(12+Math.abs(top-last)*.54)
+   css=frame(100*(i-1+t)/13,prev.x+(x-prev.x)*t,last+(top-last)*t-lift)+css
+  }
  }
  return css
 }).join('')
-const rest=route.findLast(c=>c.n)||route[40]
-const runner=`<g class="runner"><g transform="scale(2.4)" stroke-linejoin="round">`+
+const rest=route.findLast(c=>c.n)||route[7]
+const runner=`<g class="runner"><g transform="scale(2.7)" stroke-linejoin="round">`+
  '<g class="scarf">'+path('M-11 -13H-17V-11H-24V-14H-32V-12H-36V-10H-29V-8H-19V-7H-11Z','#fa2856')+'</g>'+
  `<g class="stride">${path('M-7 -6L-11 -2H-16M-4 -6L1 -6L4 -1','none',ink,4)}${path('M-16 -1h5M3 -1h4','none',blue,2)}</g>`+
  path('M-11 -15H-1V-7H-5V-4H-12Z','#742de2',ink,2)+
@@ -91,7 +79,7 @@ const runner=`<g class="runner"><g transform="scale(2.4)" stroke-linejoin="round
  circle(-8,-17,4,'#8039de')+circle(-8,-17,2,'#c06dff')+
  path('M-11 -13L4 -11L2 -8L-11 -10Z','#ff3153')+'</g></g>'
 const petals=repeat(27,i=>`<g transform="translate(${i*137%1200} ${90+i*73%211})"><g style="animation:drift ${4+i%4}s ease-in-out -${i}s infinite alternate">${path('M0 0Q-11 -5 -5 -13L-2 -10L0 -14Q8 -9 0 0','#ffabda')}</g></g>`)
-const style=`.runner{transform:translate(${rest.x}px,${rest.y-rest.h-10}px);animation:run 16s linear infinite,fade 16s linear infinite}
+const style=`.runner{transform:translate(${rest.x}px,${rest.y-rest.h-2}px);animation:run 10s linear -3s infinite,fade 10s linear -3s infinite}
 .scarf{transform-origin:-11px -12px;animation:wave .22s ease-in-out infinite alternate}
 @keyframes wave{to{transform:rotate(12deg)}}
 .stride{transform-origin:-5px -6px;animation:step .16s steps(1) infinite}
@@ -99,10 +87,16 @@ const style=`.runner{transform:translate(${rest.x}px,${rest.y-rest.h-10}px);anim
 @keyframes fade{0%,100%{opacity:0}3%,97%{opacity:1}}
 @keyframes run{${jumps}}
 @keyframes drift{from{transform:translate(-38px,-26px) rotate(-40deg)}to{transform:translate(46px,38px) rotate(130deg)}}`
-const heading=`<g transform="translate(35 68) skewX(-11)">${label(3,4,51,'MIDNIGHT RUN',ink)}${label(0,0,51,'MIDNIGHT RUN',paper)}</g>`+
- label(35,382,32,total+' PUBLIC CONTRIBUTION'+(total===1?'':'S'),blue)+
- label(36,418,22,days[0].date+'   —   '+days.at(-1).date,paper)+
- label(36,453,19,'ONE TILE PER DAY   /   TALLER TOWERS = MORE ACTIVITY',violet)
-save('skyline',1200,480,profile.username+' • '+total+' contributions over 365 days',backdrop+
+const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`
+const active=days.filter(d=>d.contributionCount>0).length
+const grid=days.map(({date,contributionCount:n},i)=>
+ `<g><title>${date} · ${n}</title>${rect(394+Math.floor(i/7)*14.5,501+i%7*14,12,11,color(n),2)}</g>`).join('')
+const heading=`<g transform="translate(34 65) skewX(-11)">${label(3,4,51,'MIDNIGHT RUN',ink)}${label(0,0,51,'MIDNIGHT RUN',paper)}</g>`+
+ label(39,101,21,'8 WEEKS   /   1 ROOF PER DAY',blue)+
+ rect(0,471,1200,155,'#100e27')+rect(26,470,1148,2,'#5a417b')+
+ label(32,531,41,String(total),blue)+label(35+String(total).length*26,529,24,'CONTRIBUTIONS',paper)+
+ label(34,567,21,active+' active days  •  best day '+(total?peak:0),violet)+
+ label(34,601,19,days[0].date+'   —   '+days.at(-1).date,paper)+grid
+save('skyline',1200,625,profile.username+' • '+total+' contributions in the last year',backdrop+
  cells.slice().sort((a,b)=>a.y-b.y).map(tower).join('')+petals+runner+heading,style)
-console.log({total,peak,activeDays:days.filter(d=>d.contributionCount).length})
+console.log({total,peak,activeDays:active,from:days[0].date,to:days.at(-1).date})

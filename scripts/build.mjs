@@ -28,51 +28,78 @@ portrait('Null.webp',684,4,535)+
 petals(1200,440,16)+
 `<g transform="translate(-5 8)">${headline(username,44,265,680,168,blue,11)}</g>`+
 headline(username,44,265,680,168,paper,7)+
-`<g transform="translate(46 337) rotate(-3)">${path('M-6 9H533L503 73H-6Z',ink)}${path('M0 0H539L509 63H0Z',blue)}${label(19,44,36,'FRONTEND DEVELOPER')}</g>`+
+`<g transform="translate(46 337) rotate(-3)">${path('M-6 9H533L503 73H-6Z',ink)}${path('M0 0H539L509 63H0Z',blue)}${label(30,46,42,profile.title.toUpperCase())}</g>`+
 blossom(1170,375,1.6)+blossom(1110,420,1)+blossom(645,354,1.18)+blossom(689,396,.7)
-save('cover',1200,440,username+' • Frontend developer',cover,motion+
+save('cover',1200,440,username+' • '+profile.title,cover,motion+
 '@keyframes beat{to{transform:scaleY(.36)}} .glint{animation:shine 4s infinite}@keyframes shine{0%,55%,63%,100%{opacity:0}59%{opacity:1}}')
 
-projects.forEach(({title,caption,art},i)=>{
+const circle=(x,y,r,c,s='none',b=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${b}"/>`
+const d=(shape,c)=>path(shape,c,ink,5)
+const eyes=y=>[-19,19].map(x=>circle(x,y,11,ink)+circle(x+3,y-4,4,paper)).join('')
+const cat=d('M-55 4L-54 -62L-24 -43Q0 -51 22 -43L52 -65L55 2Q50 36 0 36Q-54 34 -55 4','#ff8b48')+
+ path('M-44 -46L-42 -27L-29 -36ZM43 -47L41 -27L28 -35Z',pink)+
+ path('M-14 -43L-9 -29L-4 -45L3 -28L9 -44',ink)+eyes(-15)+
+ path('M-13 1Q-7 12 0 3Q8 13 14 0M-37 -4L-65 -9M37 -4L65 -9','none',ink,4)+
+ d('M-55 17L0 23L55 17L47 63L-44 63Z','#ffbe6a')+label(1,53,32,'</>',ink,'middle')+
+ circle(-35,19,10,paper,ink,4)+circle(35,19,10,paper,ink,4)
+const slime=d('M-61 36Q-63 24 -51 17Q-41 -46 0 -44Q46 -45 50 18Q77 53 41 55H-40Q-64 55 -61 36Z',blue)+
+ d('M-52 -21Q-12 -71 12 -63Q42 -58 50 -30L17 -34Q15 6 -2 -28L-44 -16Z',purple)+
+ circle(29,-62,13,pink,ink,4)+eyes(3)+path('M-13 20Q0 49 15 20Z',ink)+
+ `<g transform="translate(50 12) rotate(19)">${d('M-6 -20H6V41Q0 53 -6 41Z',gold)}${d('M-11 -21Q-28 -34 8 -65Q4 -54 14 -41Q20 -27 10 -21Z',pink)}</g>`
+const coffee=d('M28 -17H57Q82 16 44 37H24V22H45Q66 0 44 -2H22Z',paper)+
+ d('M-51 -32H45L37 47Q-4 63 -42 47Z',gold)+d('M-59 -21L-52 -44H45L54 -21Z',paper)+
+ path('M-41 -8H-4V14H-33ZM1 -8H39L32 14H1Z',ink)+
+ path('M-31 7L-23 -3M-21 7L-13 -3M11 7L19 -3M21 7L29 -3','none',blue,4)+
+ label(-4,43,29,'JS',ink,'middle')+d('M-11 -74H17L1 -54H21L-13 -29L-5 -48H-24Z',gold)
+const badges={HTML:[cat,'#ff9a61','Tag, you’re it!'],CSS:[slime,blue,'One more px.'],JavaScript:[coffee,gold,'Runs on coffee.']}
+const rows=Math.ceil(skills.length/3)
+save('stack',1200,rows*194,'My skills',repeat(rows,r=>{
+ const items=skills.slice(r*3,r*3+3),w=1200/items.length
+ return `<g transform="translate(0 ${194*r})"><rect width="1200" height="194" fill="${ink}"/>${items.map((s,i)=>{
+ const [icon,c,joke]=badges[s]||[familiar(0,0,1,purple,s.slice(0,2)),purple,'New skill!']
+ return `<g transform="translate(${i*w} 0)" stroke-linejoin="round">
+ ${path('M28 7H'+(w+11)+'L'+(w-28)+' 187H-11Z',c)}
+ ${path('M32 12H'+(w+5)+'L'+(w-32)+' 182H-5Z','#21173a')}
+ ${path('M31 10H193L93 185H-6Z',c+'33')}
+ ${star(45,133,9,c)}${star(157,38,10,paper)}
+ <g transform="translate(93 99)"><g style="animation:bounce ${1+i*.15}s ease-in-out -${i*.48}s alternate infinite">${icon}</g></g>
+ ${headline(s,174,96,Math.min(s.length*34,w-225),46,c,1.6)}
+ ${label(171,136,22,joke,paper)}</g>`
+ }).join('')}</g>`
+}),'@keyframes bounce{from{transform:rotate(-5deg) translateY(-4px)}to{transform:rotate(5deg) translateY(7px)}}')
+projects.forEach(({title,lines,art,caption},i)=>{
  const c=palette[i%4]
  const rays=repeat(31,j=>`<path transform="rotate(${j*11.61} 200 170)" d="M200 170l500 -25v50Z" fill="#fff" opacity=".28"/>`)
- save('panel-'+i,400,365,title,`<rect width="400" height="365" fill="${c}"/>${rays}<rect width="400" height="365" fill="url(#dots)"/>`+
- portrait(art,17,7,370)+(i===0?petals(400,300,14)+blossom(37,211,1):'')+
- path('M0 258L400 230V365H0Z',ink)+headline(title.toUpperCase(),24,300,Math.min(350,title.length*39),48,c,2)+
- label(24,342,26,caption.toUpperCase(),paper)+path('M339 330H374M361 317L374 330L361 343','none',paper,5)+
- path('M0 0H94L78 58H0Z',paper,ink,6)+label(16,42,32,String(i+1).padStart(2,'0')),motion)
+ const effect=[
+  petals(400,290,15)+blossom(43,251,1.25)+blossom(386,213,.85),
+  '<g class="spark">'+star(253,163,26)+star(298,184,16)+path('M354 31L308 112H342L322 156L389 78H356Z',gold,ink,5)+'</g>',
+  '<g transform="translate(-110 189) scale(.48)">'+wave+'</g>'
+ ][i]||''
+ const scene=i===2?repeat(16,j=>path('M0 '+(j*19)+'h400','none','#402066',9)):rays
+ const copy=lines||[caption,'']
+ save('panel-'+i,400,488,title,`<rect width="400" height="488" fill="${c}"/>${scene}<rect width="400" height="488" fill="url(#dots)"/>`+
+ portrait(art,i===1?-12:27,3,i===1?404:366)+effect+
+ path('M0 287L400 249V488H0Z',ink)+path('M0 287L400 249','none',paper,6)+
+ headline(title.toUpperCase(),20,327,Math.min(356,title.length*44),52,c,2)+
+ label(22,371,29,copy[0],paper)+label(22,405,29,copy[1],paper)+
+ path('M0 436L400 419V488H0Z',c)+label(21,469,25,'VIEW REPO')+
+ path('M327 454H371M356 440L371 454L356 468','none',ink,6)+
+ d('M0 0H105L86 61H0Z',paper)+label(15,43,33,'#'+String(i+1).padStart(2,'0')),
+ motion+'@keyframes beat{to{transform:scaleY(.2)}}.spark{animation:pulse 1.6s infinite alternate}@keyframes pulse{to{opacity:.24}}')
 })
-const badges={HTML:['</>', '#ff865e'],CSS:['#',blue],JavaScript:['JS',gold]}
-const rows=Math.ceil(skills.length/3)
-save('stack',1200,rows*146,'Tech stack',repeat(rows,r=>{
- const items=skills.slice(r*3,r*3+3), w=1200/items.length
- return `<g transform="translate(0 ${146*r})"><rect width="1200" height="146" fill="${ink}"/>${items.map((s,i)=>{
- const [icon,c]=badges[s]||[s.slice(0,2).toUpperCase(),palette[i]]
- return `<g transform="translate(${i*w} 0)">${path('M45 9H'+(w+35)+'L'+(w-9)+' 137H0Z',c)}
- ${path('M49 15H'+(w+27)+'L'+(w-13)+' 131H9Z','#241740')}
- ${star(47,99,8,c)}${star(167,34,10,c)}
- <g style="animation:bob 1.5s ease-in-out -${i*.5}s alternate infinite">${familiar(108,76,1,c,icon)}</g>
- ${label(182,58,19,['MARKUP','STYLE','LOGIC'][["HTML","CSS","JavaScript"].indexOf(s)]||'SKILL',c)}
- ${label(179,102,Math.min(42,335/s.length),s,paper)}</g>`
- }).join('')}</g>`
-}),'@keyframes bob{to{transform:translateY(-6px)}}')
 
 writeFileSync('README.md',`<!-- Generated by scripts/build.mjs. Edit profile.json. -->
-<img width="100%" src="./assets/cover.svg" alt="${username} • Frontend developer • Null on the night shift">
+<img width="100%" src="./assets/cover.svg" alt="${username} • ${escape(profile.title)} • Null on the night shift">
 
 ${intro}
 
 <img width="100%" src="./assets/stack.svg" alt="My stack • ${skills.join(', ')}">
 
-<img width="100%" src="./assets/skyline.svg" alt="Midnight Run — Null crosses a year of GitHub activity. Each tile is a day, and tower height reflects contributions.">
+<img width="100%" src="./assets/skyline.svg" alt="Midnight Run — Null runs across eight weeks of rooftops. Each roof shows one day of activity. The calendar below covers the full year, including anonymized private contributions.">
 
 ## Projects
 
 <p align="center">
 ${projects.map(({title,repo,caption},i)=>`  <a href="https://github.com/${username}/${repo}"><img width="32%" src="./assets/panel-${i}.svg" alt="${escape(title+' — '+caption)}"></a>`).join('\n')}
 </p>
-
----
-
-[All repositories](https://github.com/${username}?tab=repositories) · [Behind the panels](./GUIDE.md)
 `)

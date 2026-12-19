@@ -1,7 +1,7 @@
 name: Build profile artwork
 on:
   schedule:
-    - cron: '27 2 * * *'
+    - cron: '27 2,8,14,20 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -28,8 +28,6 @@ jobs:
           node-version: 22
       - run: node scripts/build.mjs
       - run: node scripts/skyline.mjs
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - name: Save changed artwork
         run: |
           git add README.md assets
