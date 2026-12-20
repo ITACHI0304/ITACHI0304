@@ -34,10 +34,12 @@ jobs:
           node-version: 22
 
       - name: Run unit tests
-        run: node --test scripts/test.mjs
+        run: node --test scripts/test.mjs scripts/owner-calendar.test.mjs
 
       - name: Generate Tower Raid chart
         if: ${{ inputs.skip_calendar != true }}
+        env:
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
         run: node scripts/orbit.mjs
 
       - name: Build profile artwork and README

@@ -1,12 +1,20 @@
-import {displayDays} from './display-days.mjs'
-import {loadDays} from './calendar.mjs'
+import {ownerCalendar} from './owner-calendar.mjs'
 import {profile,ink,blue,pink,paper,gold,star,save,repeat,path,label,portrait,escape} from './art.mjs'
 
-const calendarDays=await loadDays()
-
-const days=displayDays(calendarDays,profile.username)
-const total=days.reduce((sum,d)=>sum+d.contributionCount,0)
-const week=days.slice(-7)
+async function readCalendar(){
+ const token=process.env.PROFILE_TOKEN?.trim()
+ if(token && process.argv.length===2){
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:profile.timezone}).format(new Date())
+  const result=await ownerCalendar(profile.username,today,token)
+  console.log('Using authenticated owner calendar')
+  return result
+ }
+ if(process.env.GITHUB_ACTIONS) console.warn('::warning::PROFILE_TOKEN missing. Public calendar dates and private counts may differ from the owner view.')
+ const {loadDays}=await import('./calendar.mjs')
+ const days=await loadDays()
+ return {total:days.reduce((sum,d)=>sum+d.contributionCount,0),week:days.slice(-7)}
+}
+const {total,week}=await readCalendar()
 const peak=Math.max(1,...week.map(d=>d.contributionCount))
 const navy='#0e55c9'
 const white='#fff7e8', dark='#0e0925', ruby='#ff245e', violet='#894aff'
