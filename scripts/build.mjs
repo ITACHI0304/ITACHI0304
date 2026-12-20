@@ -1,3 +1,4 @@
+import {chartFile} from './chart-file.mjs'
 import {createHash} from 'node:crypto'
 import {existsSync,readdirSync,readFileSync,unlinkSync,writeFileSync} from 'node:fs'
 import {profile,rootPath,ink,paper,gold,pink,blue,repeat,label,path,save,escape,portrait,star,familiar} from './art.mjs'
@@ -122,6 +123,7 @@ function asset(name){
  const file=rootPath('assets',name+'.svg')
  if(!existsSync(file)) throw Error(`Missing ${file}. Run "node scripts/orbit.mjs" first if tower-raid.svg has not been generated yet.`)
  const version=createHash('sha256').update(readFileSync(file)).digest('hex').slice(0,12)
+ if(name==='tower-raid') name=chartFile(file,version)
  const user=encodeURIComponent(username)
  return `https://raw.githubusercontent.com/${user}/${user}/main/assets/${name}.svg?v=${version}`
 }

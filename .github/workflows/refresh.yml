@@ -2,7 +2,7 @@ name: Build profile artwork
 
 on:
   schedule:
-    - cron: '27 2,8,14,20 * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       skip_calendar:
@@ -11,11 +11,6 @@ on:
         default: false
   push:
     branches: [main]
-    paths:
-      - profile.json
-      - scripts/**
-      - '*.webp'
-      - .github/workflows/refresh.yml
 
 permissions: {}
 

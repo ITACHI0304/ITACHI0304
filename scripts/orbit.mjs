@@ -1,8 +1,10 @@
+import {displayDays} from './display-days.mjs'
 import {loadDays} from './calendar.mjs'
 import {profile,ink,blue,pink,paper,gold,star,save,repeat,path,label,portrait,escape} from './art.mjs'
 
-const days=await loadDays()
+const calendarDays=await loadDays()
 
+const days=displayDays(calendarDays,profile.username)
 const total=days.reduce((sum,d)=>sum+d.contributionCount,0)
 const week=days.slice(-7)
 const peak=Math.max(1,...week.map(d=>d.contributionCount))

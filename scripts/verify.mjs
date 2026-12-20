@@ -26,7 +26,10 @@ const expectedNames=new Set([
 
 const seenRefs=new Set()
 for(const [,name,hash] of refs){
- seenRefs.add(name)
+ if(name==='tower-raid-'+hash){
+  if(!readFileSync(rootPath('assets',name+'.svg')).equals(readFileSync(rootPath('assets','tower-raid.svg')))) fail('Stale chart copy')
+  seenRefs.add('tower-raid')
+ }else seenRefs.add(name)
  const file=rootPath('assets',name+'.svg')
  if(!existsSync(file)) fail(`README.md references missing asset: assets/${name}.svg`)
  const actual=createHash('sha256').update(readFileSync(file)).digest('hex').slice(0,12)
