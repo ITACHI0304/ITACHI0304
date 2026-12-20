@@ -1,0 +1,45 @@
+name: Profile refresh timer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/timer.yml']
+  workflow_dispatch:
+  schedule:
+    # Restart the chain if a dispatch ever fails.
+    - cron: '43 * * * *'
+
+# Only one active countdown. Any queued restart can be replaced by the next tick.
+concurrency:
+  group: profile-refresh-timer
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  tick:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ITACHI0304/ITACHI0304'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: profile-refresh-timer
+      deployment: false
+    permissions:
+      actions: write
+    steps:
+      - name: Verify the delay and schedule the next refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          started=$(gh api "repos/$repo/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          age=$(( $(date +%s) - $(date -d "$started" +%s) ))
+          if (( age < 890 )); then
+            echo "::error::Timer fired early. Check the 15-minute wait rule before restarting."
+            exit 1
+          fi
+          if (( age < 900 )); then sleep "$((900 - age))"; fi
+          # Rearm independently of the artwork job, even if its build fails.
+          gh api --method POST "repos/$repo/actions/workflows/timer.yml/dispatches" -f ref=main
+          gh api --method POST "repos/$repo/actions/workflows/refresh.yml/dispatches" -f ref=main

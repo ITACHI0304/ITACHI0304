@@ -19,3 +19,9 @@ For the owner's private contribution totals, add a classic personal access token
 Build profile artwork is scheduled every 15 minutes, on pushes to main, and on manual dispatch (with an optional flag to skip the calendar fetch). Pull requests run a read-only verification workflow. The calendar reader uses the timezone in profile.json to include the current local date, and fails before publishing if any date is missing.
 
 Run `node scripts/orbit.mjs` with network access to refresh locally. To preview offline, pass the saved calendar HTML fragments as arguments. Run `node scripts/build.mjs` after generating the chart to update the artwork URLs, `node --test scripts/test.mjs` and `node scripts/verify.mjs` to validate everything, and `node scripts/preview.mjs` to view the local preview.
+
+## Automatic refresh timer
+
+Profile refresh timer uses the 15-minute wait rule on the GitHub environment `profile-refresh-timer`. After the wait the GitHub Actions bot requests the next timer and a fresh build on main. These automatic runs show up as workflow dispatches by github-actions[bot]. The timer uses only the built-in Actions token. Only the artwork job reads PROFILE_TOKEN.
+
+An hourly schedule restarts a stopped timer. The original artwork schedule also remains active. GitHub queue time can extend the interval. A build with unchanged counts usually produces no commit. To stop the timer, disable Profile refresh timer under Actions and cancel its outstanding run. Keep the environment wait rule enabled while the workflow is active.
