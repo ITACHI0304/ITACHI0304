@@ -12,8 +12,10 @@ After a push to main, the workflow rebuilds the README and artwork. For a local 
 
 Each tower shows one day of activity over the last week. Taller towers indicate more contributions. The large badges show exact counts, with dates underneath. Empty pads mark days with no activity.
 
-Null targets active dates in order. The matching yellow badge turns cyan, the tower breaks apart and it rebuilds. The numbers stay visible and reduced motion leaves all towers intact. The yearly total includes anonymized private activity when enabled. No repository names or individual events are collected. Visitors may see different daily placement from the signed-in owner. scripts/display-days.mjs reconciles one verified December 19–20 discrepancy while visible, preserving the total and skipping the adjustment if GitHub corrects the earlier date.
+Null targets active dates in order. The matching yellow badge turns cyan, the tower breaks apart and it rebuilds. The numbers stay visible and reduced motion leaves all towers intact. The chart publishes daily counts and the annual total. No repository names or individual events are requested.
 
-Build profile artwork is scheduled every 15 minutes, on pushes to main, and on manual dispatch. The calendar reader uses the timezone in profile.json to include the current local date. It reads GitHub’s public calendar pages for both calendar years. If a date is missing, the build fails before publishing and leaves the last successful artwork in place.
+For the owner's private contribution totals, add a classic personal access token with only `read:user` as the repository Actions secret `PROFILE_TOKEN`. Renew it when it expires. Never commit the token. The workflow queries the authenticated viewer's contribution calendar, verifies the login, and uses the dates and counts GitHub returns. An invalid token or incomplete response stops publication. Without a token the workflow warns and uses the public calendar, which may group private activity differently.
+
+Build profile artwork is scheduled every 15 minutes, on pushes to main, and on manual dispatch. The calendar reader uses the timezone in profile.json to include the current local date. If a date is missing, the build fails before publishing and leaves the last successful artwork in place.
 
 Run `node scripts/orbit.mjs` with network access to refresh locally. To preview offline, pass the two saved calendar HTML fragments as arguments. Run `node scripts/build.mjs` after generating the chart to update the artwork URLs, then `node scripts/preview.mjs` to see the result.

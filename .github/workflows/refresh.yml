@@ -21,7 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/orbit.mjs
+      - run: node --test scripts/owner-calendar.test.mjs
+      - name: Read GitHub contributions
+        env:
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+        run: node scripts/orbit.mjs
       - run: node scripts/build.mjs
       - name: Save changed artwork
         run: |
