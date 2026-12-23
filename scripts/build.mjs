@@ -1,4 +1,4 @@
-import {chartFile} from './chart-file.mjs'
+import {chartAlt,chartFile} from './chart-file.mjs'
 import {createHash} from 'node:crypto'
 import {existsSync,readdirSync,readFileSync,unlinkSync,writeFileSync} from 'node:fs'
 import {profile,rootPath,ink,paper,gold,pink,blue,repeat,label,path,save,escape,portrait,star,familiar} from './art.mjs'
@@ -134,7 +134,7 @@ ${intro}
 
 <img width="100%" src="${asset('stack')}" alt="My stack • ${escape(skills.join(', '))}">
 
-<img width="100%" src="${asset('tower-raid')}" alt="Null targets the last seven days of contributions. Taller towers mean more contributions. Days with zero stay empty.">
+<img width="100%" src="${asset('tower-raid')}" alt="${escape(chartAlt(readFileSync(rootPath('assets','tower-raid.svg'),'utf8')))}">
 
 ## Projects
 

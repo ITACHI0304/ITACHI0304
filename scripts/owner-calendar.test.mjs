@@ -28,3 +28,32 @@ test('rejects incomplete, inconsistent and duplicate data',async()=>{
 test('rejects invalid credentials, scope or owner',async()=>{
  for(const options of [{status:401},{scope:'public_repo'},{login:'someone-else'}]) await assert.rejects(run(options))
 })
+function flaky(...failures){
+ let calls=0
+ const request=async()=>{
+  const failure=failures[calls++]
+  if(failure instanceof Error) throw failure
+  if(failure) return new Response('',{status:failure})
+  const calendar={totalContributions:90,weeks:[{contributionDays:days}]}
+  return Response.json({data:{viewer:{login:'owner',contributionsCollection:{contributionCalendar:calendar}}}})
+ }
+ return {result:ownerCalendar('owner',dates.at(-1),'mock',request,{delay:0}),calls:()=>calls}
+}
+test('retries dropped connections and server errors',async()=>{
+ const {result,calls}=flaky(new TypeError('fetch failed'),502)
+ assert.deepEqual(await result,{week:days,total:90})
+ assert.equal(calls(),3)
+})
+test('stops after three failed attempts',async()=>{
+ const down=flaky(503,429,503,503)
+ await assert.rejects(down.result,/HTTP 503 — GitHub is unavailable/)
+ assert.equal(down.calls(),3)
+ const offline=flaky(...Array.from({length:4},()=>new TypeError('fetch failed')))
+ await assert.rejects(offline.result,/fetch failed/)
+ assert.equal(offline.calls(),3)
+})
+test('does not retry a rejected token',async()=>{
+ const {result,calls}=flaky(401)
+ await assert.rejects(result,/HTTP 401 — check PROFILE_TOKEN/)
+ assert.equal(calls(),1)
+})

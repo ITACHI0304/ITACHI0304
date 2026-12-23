@@ -14,11 +14,11 @@ Each tower shows one day of activity over the last week. Taller towers indicate 
 
 Null targets active dates in order. The matching yellow badge turns cyan, the tower breaks apart and it rebuilds. The numbers stay visible and reduced motion leaves all towers intact. The chart publishes daily counts and the annual total. No repository names or individual events are requested.
 
-For the owner's private contribution totals, add a classic personal access token with only `read:user` as the repository Actions secret `PROFILE_TOKEN`. Renew it when it expires. Never commit the token. The workflow queries the authenticated viewer's contribution calendar, verifies the login, and uses the dates and counts GitHub returns. An invalid token or incomplete response stops publication. Without a token the workflow warns and uses the public calendar, which may group private activity differently.
+For the owner's private contribution totals, add a classic personal access token with only `read:user` as the repository Actions secret `PROFILE_TOKEN`. Renew it when it expires. Never commit the token. The workflow queries the authenticated viewer's contribution calendar, verifies the login, and uses the dates and counts GitHub returns. Dropped connections, rate limits and server errors are tried up to three times. An invalid token or incomplete response stops publication. Without a token the workflow warns and uses the public calendar, which may group private activity differently.
 
 Build profile artwork is scheduled every 15 minutes, on pushes to main, and on manual dispatch (with an optional flag to skip the calendar fetch). Pull requests run a read-only verification workflow. The calendar reader uses the timezone in profile.json to include the current local date, and fails before publishing if any date is missing.
 
-Run `node scripts/orbit.mjs` with network access to refresh locally. To preview offline, pass the saved calendar HTML fragments as arguments. Run `node scripts/build.mjs` after generating the chart to update the artwork URLs, `node --test scripts/test.mjs` and `node scripts/verify.mjs` to validate everything, and `node scripts/preview.mjs` to view the local preview.
+Run `npm run chart` with network access to refresh the chart locally. To work offline, pass the saved calendar HTML fragments to `node scripts/orbit.mjs` as arguments. Then `npm run check` runs every test, rebuilds the README and artwork, and verifies the result. `npm run preview` writes preview.html. Any file in scripts ending in `test.mjs` is picked up automatically, here and in both workflows.
 
 ## Automatic refresh timer
 

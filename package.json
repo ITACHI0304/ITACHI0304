@@ -1,0 +1,16 @@
+{
+  "name": "itachi0304-profile",
+  "private": true,
+  "description": "Generates the ITACHI0304 GitHub profile README and artwork",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/**/*test.mjs\"",
+    "chart": "node scripts/orbit.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "preview": "node scripts/preview.mjs",
+    "check": "npm test && npm run build && npm run verify"
+  }
+}

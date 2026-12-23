@@ -1,3 +1,5 @@
+import {setTimeout as sleep} from 'node:timers/promises'
+
 const query=`query ProfileCalendar($end: DateTime!) {
  viewer {
   login
@@ -10,14 +12,32 @@ const query=`query ProfileCalendar($end: DateTime!) {
  }
 }`
 
+// Retry dropped connections, rate limits and server errors. Other responses are final.
+async function send(request,options,attempts,delay){
+ for(let attempt=1;;attempt++){
+  let response,failure
+  try{
+   response=await request('https://api.github.com/graphql',{...options,signal:AbortSignal.timeout(25000)})
+   if(response.status!==429 && response.status<500) return response
+  }catch(error){
+   failure=error
+  }
+  if(attempt>=attempts){
+   if(failure) throw failure
+   return response
+  }
+  await sleep(attempt*delay)
+ }
+}
+
 // GitHub owns the date assignments. Read only day totals and the annual total.
-export async function ownerCalendar(username,today,token,request=fetch){
- const response=await request('https://api.github.com/graphql',{
-  method:'POST',redirect:'error',signal:AbortSignal.timeout(25000),
+export async function ownerCalendar(username,today,token,request=fetch,{attempts=3,delay=1500}={}){
+ const response=await send(request,{
+  method:'POST',redirect:'error',
   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','User-Agent':'profile-calendar'},
   body:JSON.stringify({query,variables:{end:today+'T23:59:59Z'}})
- })
- if(!response.ok) throw Error('Owner calendar HTTP '+response.status+' — check PROFILE_TOKEN and its expiry')
+ },attempts,delay)
+ if(!response.ok) throw Error('Owner calendar HTTP '+response.status+(response.status===429||response.status>=500?' — GitHub is unavailable or rate limiting':' — check PROFILE_TOKEN and its expiry'))
  const scopes=response.headers.get('x-oauth-scopes')
  if(scopes!==null && !scopes.split(/,\s*/).some(s=>s==='read:user'||s==='user')){
   throw Error('PROFILE_TOKEN needs read:user')
