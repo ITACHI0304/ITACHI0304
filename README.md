@@ -3,7 +3,7 @@
 
 I make little things for the web. So far I’ve taught a radio to talk back, made a switch change personalities, and put a cherry blossom storm inside a browser.
 
-<img width="100%" src="https://raw.githubusercontent.com/ITACHI0304/ITACHI0304/main/assets/stack.svg?v=a02f2a2fe0d5" alt="My stack • HTML, CSS, JavaScript">
+<img width="100%" src="https://raw.githubusercontent.com/ITACHI0304/ITACHI0304/main/assets/stack.svg?v=763a4571107f" alt="My stack • HTML, CSS, JavaScript, TypeScript, React">
 
 <img width="100%" src="https://raw.githubusercontent.com/ITACHI0304/ITACHI0304/main/assets/tower-raid-52e3f46d8e04.svg?v=52e3f46d8e04" alt="Daily contributions for the last 7 days: Dec 17: 0, Dec 18: 0, Dec 19: 0, Dec 20: 26, Dec 21: 0, Dec 22: 1, Dec 23: 11. Total in the last year: 56.">
 

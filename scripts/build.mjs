@@ -59,7 +59,12 @@ const html=shield('#e34f26','#ff6935','M-32 -34H33L31 -20H-17L-16 -6H30L26 32L0 
 const css=shield('#1467b3','#27a6e5','M-32 -34H33L27 32L0 40L-27 32L-29 13H-15L-14 22L0 26L14 22L15 7H-15L-16 -6H17L18 -20H-31Z')
 const js=`<rect x="-53" y="-53" width="106" height="106" fill="#f7df1e" stroke="${paper}" stroke-width="6"/>`+
  label(43,40,60,'JS',ink,'end')
-const badges={HTML:[html,'#ff8b5e','Tag, you’re it!'],CSS:[css,blue,'One more px.'],JavaScript:[js,gold,'Runs on coffee.']}
+const ts=`<rect x="-53" y="-53" width="106" height="106" fill="#3178c6" stroke="${paper}" stroke-width="6"/>`+
+ label(43,40,60,'TS',paper,'end')
+const react=circle(0,0,56,'#1c2a4a',paper,6)+
+ repeat(3,i=>`<ellipse rx="45" ry="17" transform="rotate(${i*60})" fill="none" stroke="#61dafb" stroke-width="6"/>`)+circle(0,0,9,'#61dafb')
+const badges={HTML:[html,'#ff8b5e','Tag, you’re it!'],CSS:[css,blue,'One more px.'],JavaScript:[js,gold,'Runs on coffee.'],
+ TypeScript:[ts,'#6ea8ff','Any? Never.'],React:[react,purple,'Totally hooked.']}
 const rows=Math.ceil(skills.length/3)
 save('stack',1200,rows*176,'My skills',repeat(rows,r=>{
  const items=skills.slice(r*3,r*3+3),w=1200/items.length
