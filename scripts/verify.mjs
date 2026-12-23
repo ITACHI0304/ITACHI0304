@@ -2,6 +2,13 @@ import {createHash} from 'node:crypto'
 import {existsSync,readdirSync,readFileSync} from 'node:fs'
 import {profile,rootPath,validateProfile} from './art.mjs'
 
+function publishedNow(){
+ try{
+  return JSON.parse(readFileSync(rootPath('assets','recent-charts.json'),'utf8'))
+ }catch{
+  fail('assets/recent-charts.json is missing or damaged')
+ }
+}
 function fail(message){
  console.error('Verification failed:',message)
  process.exit(1)
@@ -39,6 +46,12 @@ for(const [,name,hash] of refs){
 
 for(const name of expectedNames){
  if(!seenRefs.has(name)) fail(`Expected asset not referenced in README.md: assets/${name}.svg`)
+}
+
+const recent=publishedNow()
+if(!refs.some(([,name])=>name===recent[0])) fail('assets/recent-charts.json does not start with the chart in README.md')
+for(const name of recent){
+ if(!existsSync(rootPath('assets',name+'.svg'))) fail(`assets/recent-charts.json lists a missing chart: ${name}.svg`)
 }
 
 const assetFiles=readdirSync(rootPath('assets')).filter(f=>f.endsWith('.svg'))

@@ -37,7 +37,7 @@ The raid ends with a rank for the week. Either column earns it:
 | B | 10 or more | 3 |
 | C | 1 or more | 1 |
 
-Hit strength, damage, boss attacks, timing and ranks live in scripts/raid.mjs. The drawing lives in scripts/orbit.mjs. The chart publishes daily counts and the annual total. No repository names or individual events are requested.
+Hit strength, damage, boss attacks, timing and ranks live in scripts/raid.mjs. The drawing lives in scripts/orbit.mjs. Each chart gets its own file name, and the last eight stay in assets so pages opened before an update keep working. assets/recent-charts.json lists them. The chart publishes daily counts and the annual total. No repository names or individual events are requested.
 
 For the owner's private contribution totals, add a classic personal access token with only `read:user` as the repository Actions secret `PROFILE_TOKEN`. Renew it when it expires. Never commit the token. The workflow queries the authenticated viewer's contribution calendar, verifies the login, and uses the dates and counts GitHub returns. Dropped connections, rate limits and server errors are tried up to three times. An invalid token or incomplete response stops publication. Without a token the workflow warns and uses the public calendar, which may group private activity differently.
 
