@@ -10,9 +10,20 @@ After a push to main, the workflow rebuilds the README and artwork. For a local 
 
 ## Tower Raid
 
-Each tower shows one day of activity over the last week. Taller towers indicate more contributions. The large badges show exact counts, with dates underneath. Empty pads mark days with no activity.
+Each tower shows one day of activity over the last week. Taller towers indicate more contributions. The large badges show exact counts, with dates underneath. Empty pads mark days with no activity. The top bar shows the week's total and its best day.
 
-Null targets active dates in order. The matching yellow badge turns cyan, the tower breaks apart and it rebuilds. The numbers stay visible and reduced motion leaves all towers intact. The chart publishes daily counts and the annual total. No repository names or individual events are requested.
+Null targets active dates in order, and the matching badge turns cyan. Bigger days take more hits: POW! for a small day, WHAM! for a medium one and KBOOM! for a big one. The best day is the red boss tower. It is always fought last, has its own health bar, and the most recent day wins a tie. Fallen towers rebuild after the raid. The numbers stay visible throughout, and reduced motion leaves all towers intact.
+
+The raid ends with a rank for the week. Either column earns it:
+
+| Rank | Contributions | Active days |
+|---|---|---|
+| S | 50 or more | 7 |
+| A | 25 or more | 5 |
+| B | 10 or more | 3 |
+| C | 1 or more | 1 |
+
+Hit strength, timing and ranks live in scripts/raid.mjs. The drawing lives in scripts/orbit.mjs. The chart publishes daily counts and the annual total. No repository names or individual events are requested.
 
 For the owner's private contribution totals, add a classic personal access token with only `read:user` as the repository Actions secret `PROFILE_TOKEN`. Renew it when it expires. Never commit the token. The workflow queries the authenticated viewer's contribution calendar, verifies the login, and uses the dates and counts GitHub returns. Dropped connections, rate limits and server errors are tried up to three times. An invalid token or incomplete response stops publication. Without a token the workflow warns and uses the public calendar, which may group private activity differently.
 

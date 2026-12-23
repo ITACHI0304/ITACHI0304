@@ -1,4 +1,5 @@
 import {ownerCalendar} from './owner-calendar.mjs'
+import {planRaid} from './raid.mjs'
 import {profile,ink,blue,pink,paper,gold,star,save,repeat,path,label,portrait,escape} from './art.mjs'
 
 async function readCalendar(){
@@ -88,8 +89,10 @@ const blossom=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">`+
  repeat(5,i=>`<g transform="rotate(${i*72})">${path('M0 0Q-28 -17 -10 -39L-2 -32L3 -41Q25 -24 0 0','#ffb1d4','#92115d',2)}${path('M0 0L-6 -21L0 -16L6 -22Z',pink)}</g>`)+circle(0,0,6,gold)+'</g>'
 const sakura=repeat(15,i=>`<g transform="translate(${440+i*93%745} ${185+i*131%282}) rotate(-16)"><g style="animation:slip ${1.8+i%6*.4}s linear -${i*.87}s infinite">
  ${i%8===0?blossom(0,0,.49):path('M0 0Q-24 -7 -24 -22L-15 -18L-14 -28Q5 -20 0 0','#ffacd4','#91134d',1)}</g></g>`)
+const letter=(s,x,y,w,size,c=gold)=>`<g transform="translate(${x} ${y}) skewX(-12)" font-family="Arial Black,Arial,sans-serif" font-weight="1000" font-size="${size}" text-anchor="middle" stroke-linejoin="round">
+ ${[[navy,12,5,7],[dark,10,0,0],[dark,6,0,0],[c,1,0,0]].map(([color,b,dx,dy])=>`<text x="${dx}" y="${dy}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${color}" stroke="${color}" stroke-width="${b}">${escape(s)}</text>`).join('')}</g>`
 // Join two offset copies of the same starburst to give each spike a shaded edge.
-function impactArt(){
+function burst(lines,[near,far,rim,inner]){
  const points=Array.from({length:26},(_,i)=>{
   const a=(i+.21)*Math.PI/13
   const r=i%2?.51+.05*Math.sin(i):.9+.12*Math.cos(i*4)
@@ -99,89 +102,183 @@ function impactArt(){
  const sides=points.map(([x,y],i)=>{
   const [u,v]=points[(i+1)%points.length]
   if((u-x)*15-(v-y)*8<=0)return ''
-  return path(`M${x} ${y}L${u} ${v}l8 15L${x+8} ${y+15}Z`,v>y?'#3058e7':'#6023b8',dark,2)
+  return path(`M${x} ${y}L${u} ${v}l8 15L${x+8} ${y+15}Z`,v>y?near:far,dark,2)
  }).join('')
  return `<g transform="translate(8 15)">${outline(face,ink,9)}</g>${sides}
- ${outline(face,blue,6)}
- <g transform="scale(.85)">${outline(face,navy,4)}</g>
+ ${outline(face,rim,6)}
+ <g transform="scale(.85)">${outline(face,inner,4)}</g>
  <g transform="scale(.69)">${path(face,white)}${path(face,'url(#dots)')}</g>
- ${letter('KBOOM!',0,17,231,56)}`
+ ${lines.map(([s,x,y,w,size])=>letter(s,x,y,w,size)).join('')}`
 }
-// Each active date gets its own pass. The ship and the laser share an x coordinate.
+const cool=['#3058e7','#6023b8',blue,navy], hot=['#c2185b','#6023b8',pink,ruby], fire=['#d9480f','#8c1d40',gold,ruby]
+const tiers={
+ small:{scale:.62,shards:6,reach:46,shake:0,art:burst([['POW!',0,20,190,62]],cool)},
+ medium:{scale:.84,shards:9,reach:66,shake:3,art:burst([['WHAM!',0,18,216,58]],cool)},
+ big:{scale:1.08,shards:13,reach:92,shake:7,art:burst([['KBOOM!',0,17,231,56]],hot)},
+ boss:{scale:1.42,shards:18,reach:128,shake:11,art:burst([['BOSS',0,-6,150,50],['DOWN!',0,42,176,50]],fire)}
+}
+
 const base=537,step=148
-const active=week.flatMap((d,i)=>d.contributionCount?[i]:[])
+const plan=planRaid(week)
+const {duration}=plan
 const unit=Math.max(1,Math.ceil(peak/16))
 const floorHeight=Math.min(34,251/Math.ceil(peak/unit))
-const duration=active.length*2.6+1.6
 const xAt=i=>436+i*step
-const pct=t=>(t/duration*100).toFixed(4)+'%'
-const frame=(t,x,y,r)=>`${pct(t)}{transform:translate(${x}px,${y}px) rotate(${r}deg)}`
-let route=frame(0,xAt(active[0]??2)-55,166,-3)
-for(const [slot,i] of active.entries()){
- const t=slot*2.6,x=xAt(i)
- route+=frame(t+.63,x,155,0)+frame(t+1.18,x,155,0)+frame(t+1.42,x,146,-3)+frame(t+1.94,x+15,163,1)
+const heightOf=i=>week[i].contributionCount/unit*floorHeight
+const pct=t=>(t/duration*100).toFixed(3)+'%'
+
+// Every effect runs on one shared clock, so nothing drifts out of step between loops.
+const rules=[]
+function track(points,ease='ease-out'){
+ const name='a'+rules.length
+ const all=[...points]
+ if(all[0][0]>0) all.unshift([0,all[0][1]])
+ if(all.at(-1)[0]<duration) all.push([duration,all.at(-1)[1]])
+ rules.push(`@keyframes ${name}{${all.map(([t,css])=>pct(t)+'{'+css+'}').join('')}}`)
+ return `${name} ${duration}s ${ease} infinite`
 }
-route+=frame(duration-1.16,1670,139,-4)+frame(duration-.99,105,171,-3)+frame(duration,xAt(active[0]??2)-55,166,-3)
-const letter=(s,x,y,w,size,c=gold)=>`<g transform="translate(${x} ${y}) skewX(-12)" font-family="Arial Black,Arial,sans-serif" font-weight="1000" font-size="${size}" text-anchor="middle" stroke-linejoin="round">
- ${[[navy,12,5,7],[dark,10,0,0],[dark,6,0,0],[c,1,0,0]].map(([color,b,dx,dy])=>`<text x="${dx}" y="${dy}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${color}" stroke="${color}" stroke-width="${b}">${escape(s)}</text>`).join('')}</g>`
+const animate=(points,ease)=>`style="animation:${track(points,ease)}"`
+const pose=(opacity,transform='none')=>`opacity:${opacity};transform:${transform}`
+const place=(x,y,r)=>`transform:translate(${x}px,${y}px) rotate(${r}deg)`
+
+// The ship and its laser share an x coordinate. It slips out of sight before each jump back to the left.
+const entry=[105,171,-3], exit=[1670,139,-4]
+const flight=[[0,place(...entry)]], jumps=[]
+const leave=(from,to)=>{
+ flight.push([from,place(...exit)],[to,place(...entry)])
+ jumps.push([from,to])
+}
+for(const {day,tier,start,hits,end} of plan.strikes){
+ const x=xAt(day)
+ if(tier==='boss'){
+  if(plan.strikes.length>1) leave(plan.warning.start+.75,plan.warning.start+1)
+  flight.push([start,place(...entry)])
+ }
+ flight.push([start+.6,place(x,155,0)],[hits.at(-1)+.15,place(x,155,0)],[hits.at(-1)+.4,place(x,146,-3)],[end,place(x+15,163,1)])
+}
+let route
+if(plan.finale){
+ leave(plan.finale+1.1,plan.finale+1.4)
+ const fade=jumps.flatMap(([a,b])=>[[a-.14,'opacity:1'],[a,'opacity:0'],[b,'opacity:0'],[b+.14,'opacity:1']])
+ route=track(flight,'ease-in-out')+','+track(fade,'linear')
+}else route=track([[0,place(560,160,0)],[duration/2,place(980,150,0)],[duration,place(560,160,0)]],'ease-in-out')
+
 const cockpit=`<g clip-path="url(#visor)">
  <rect width="380" height="560" fill="${navy}"/>${portrait('Null.webp',-474,-133,892)}
  <g class="gleam">${star(75,203,29)}${star(254,269,16)}</g></g>`+
  line('M367 0L223 555',dark,23)+line('M367 0L223 555',white,8)+
  path('M0 0H396L350 82H0Z',navy,dark,7)+path('M0 0H396L350 82H0Z','url(#screen)')+letter('TOWER RAID',174,55,287,43,gold)+
  blossom(70,489,1.32)+blossom(155,516,.8)+blossom(24,417,.67)
-const hero=`<g class="pilot"><g transform="scale(.48)">
+const hero=`<g class="pilot" style="animation:${route}"><g transform="scale(.48)">
  ${ship}${outline('M-28 38H28L19 69H-19Z',navy)}${line('M-16 65H16',blue,8)}</g></g>`
 const badge='M-57 574H64L55 639H-66Z'
-function building({date,contributionCount:n},i,readout=false){
- const h=n/unit*floorHeight,x=xAt(i)
- const short=new Date(date).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})
+const dayName=(date,i)=>{
+ const parts={timeZone:'UTC',day:'numeric'}
+ if(!i || date.endsWith('-01')) parts.month='short'
+ return new Date(date).toLocaleDateString('en-US',parts)
+}
+const strikeOf=i=>plan.strikes.find(s=>s.day===i)
+// Each hit knocks the tower lower. It stays down until the raid is complete.
+const levelAfter=(k,shots)=>k>=shots?.04:1-.62*k/shots
+function towerStyle(i){
+ const {hits}=strikeOf(i), points=[]
+ hits.forEach((t,k)=>points.push([t,`transform:scaleY(${levelAfter(k,hits.length).toFixed(3)})`],[t+.14,`transform:scaleY(${levelAfter(k+1,hits.length).toFixed(3)})`]))
+ points.push([plan.finale+2.2,'transform:scaleY(.04)'],[plan.finale+2.8,'transform:scaleY(1.04)'],[plan.finale+3,'transform:scaleY(1)'])
+ return animate(points)
+}
+function building({contributionCount:n},i){
+ const boss=i===plan.boss,h=heightOf(i),x=xAt(i)
+ const [wall,side,edge,vent,lamp,top]=boss?['#b51648','#5c0c3c',pink,gold,gold,'#ff7a9c']:['#164dc5','#0d256c',blue,blue,'#75a1ff','#94ecff']
  const floors=repeat(Math.ceil(n/unit),j=>{
   const height=Math.min(floorHeight,h-j*floorHeight)
   return `<g transform="translate(0 ${-j*floorHeight}) scale(1 ${height/26})">
-   ${outline('M-55 0V-26H27V0Z','#164dc5',2)}
-   ${outline('M27 0V-26L55 -38V-12Z','#0d256c',2)}
-   ${line('M-50 -22H23',blue,2)}
-   ${repeat(5,k=>path('M'+(-48+k*15)+' -17h10v10h-10Z',k===j%5?'#75a1ff':white))}
-   ${line('M33 -11l17 -7',blue,5)}</g>`
+   ${outline('M-55 0V-26H27V0Z',wall,2)}
+   ${outline('M27 0V-26L55 -38V-12Z',side,2)}
+   ${line('M-50 -22H23',edge,2)}
+   ${repeat(5,k=>path('M'+(-48+k*15)+' -17h10v10h-10Z',k===j%5?lamp:white))}
+   ${line('M33 -11l17 -7',vent,5)}</g>`
  })
- const roof=outline('M-55 0L-27 -12H55L27 0Z',n?'#94ecff':'#46578c',2)
- const slot=active.indexOf(i)
- if(readout) return `<g transform="translate(${x} 0)" style="--delay:${slot*2.6}s"><title>${date} · ${n}</title>
- <g stroke-linejoin="round">
- <g transform="translate(2 5)">${path(badge,n?'#bc691a':'#182b58')}</g>
- ${path(badge,n?gold:'#304675',n?'#fff4b0':'#708bc4',3)}
- ${n?`<path class="lit effect" d="${badge}" fill="${blue}" stroke="${white}" stroke-width="5"/>`:''}</g>
- ${label(0,628,Math.min(60,162/String(n).length),String(n),n?ink:'#d6e2ff','middle')}
- ${label(0,688,34,short,'#c3dfff','middle')}</g>`
- return `<g transform="translate(${x} 0)" style="--delay:${slot*2.6}s">
+ const horns=boss?outline('M-47 -4Q-62 -20 -49 -38Q-45 -21 -25 -12ZM47 -4Q64 -20 51 -38Q46 -21 26 -12Z',gold,3):''
+ const roof=horns+outline('M-55 0L-27 -12H55L27 0Z',n?top:'#46578c',2)
+ return `<g transform="translate(${x} 0)">
  ${outline('M-64 535L-35 521H63V536L34 549H-64Z','#101c46',3)}
- ${line('M-60 542H32L59 530',n?'#5494ff':'#5b6488',4)}
- <g transform="translate(0 ${base})"><g class="${n?'tower':'empty'}">${floors}<g transform="translate(0 ${-h})">${roof}</g></g></g></g>`
+ ${line('M-60 542H32L59 530',n?edge:'#5b6488',4)}
+ <g transform="translate(0 ${base})"><g ${n?towerStyle(i):''}>${floors}<g transform="translate(0 ${-h})">${roof}</g></g></g></g>`
 }
-const impact=impactArt()
-function hit(i,slot){
- const n=week[i].contributionCount, roof=base-n/unit*floorHeight-6
- const center=Math.max(343,Math.min(roof-16,425))
- return `<g class="effect" transform="translate(${xAt(i)} 0)" style="--delay:${slot*2.6}s">
- <g transform="translate(0 ${roof})"><g class="lock">
- ${line('M-67 8v-38h26M67 8v-38H41M-67 18v22h26M67 18v22H41',gold,7)}
- ${circle(0,0,12,gold)}${circle(0,0,5,white)}</g></g>
- <g transform="translate(0 184)"><g class="laser">
- ${line('M0 0V'+(roof-181),'#1b9eff66',38)}${line('M0 0V'+(roof-181),blue,18)}${line('M0 0V'+(roof-181),white,8)}${star(0,1,22)}
- </g></g>
- <g transform="translate(0 ${roof})">
- ${repeat(10,j=>`<g transform="rotate(${j*36-63})"><g class="shard" style="--radius:${59+j*37%70}px">${outline('M-11 4L-4 -13L10 1L3 10Z',[blue,white,gold][j%3],2)}</g></g>`)}
- </g>
- <g transform="translate(${Math.min(0,1260-xAt(i))} ${center}) rotate(-9)">
- <ellipse class="pulse" rx="143" ry="91" fill="none" stroke="${blue}" stroke-width="7"/>
- <g class="blast">${impact}</g></g></g>`
+function readout({date,contributionCount:n},i){
+ const s=strikeOf(i), boss=i===plan.boss
+ const lit=s?`<g class="effect" ${animate([[s.start+.1,'opacity:0'],[s.start+.35,'opacity:1'],[s.end-.2,'opacity:1'],[s.end+.05,'opacity:0']])}><path d="${badge}" fill="${blue}" stroke="${white}" stroke-width="5"/></g>`:''
+ return `<g transform="translate(${xAt(i)} 0)"><title>${date} · ${n}</title>
+ <g stroke-linejoin="round">
+ <g transform="translate(2 5)">${path(badge,boss?'#8c1d40':n?'#bc691a':'#182b58')}</g>
+ ${path(badge,boss?pink:n?gold:'#304675',n?'#fff4b0':'#708bc4',3)}${lit}</g>
+ ${label(0,628,Math.min(60,162/String(n).length),String(n),n?ink:'#d6e2ff','middle')}
+ ${label(0,693,45,dayName(date,i),boss?'#ff9dbe':'#d3e6ff','middle')}</g>`
+}
+function strikeArt({day,tier,start,hits}){
+ const {scale,shards,reach,art}=tiers[tier], x=xAt(day), h=heightOf(day), last=hits.at(-1)
+ const target=k=>Math.round(base-h*levelAfter(k,hits.length)-6)
+ const roof=target(0), wreck=target(hits.length-1)
+ const lock=`<g transform="translate(${x} ${roof})"><g ${animate([[start+.25,pose(0,'scale(1.6)')],[start+.5,pose(1,'scale(1)')],[hits[0]-.1,pose(1,'scale(1)')],[hits[0],pose(0,'scale(.8)')]])}>
+ ${line('M-67 8v-38h26M67 8v-38H41M-67 18v22h26M67 18v22H41',tier==='boss'?ruby:gold,7)}${circle(0,0,12,gold)}${circle(0,0,5,white)}</g></g>`
+ const width={small:.6,medium:.85,big:1.15,boss:1.4}[tier]
+ const beams=hits.map((t,k)=>{
+  const reachY=target(k)-181
+  const spark=k===hits.length-1?'':`<g transform="translate(${x} ${target(k)})"><g ${animate([[t-.03,pose(0,'scale(.2)')],[t+.05,pose(1,'scale(1)')],[t+.3,pose(0,'scale(1.5) rotate(25deg)')]])}>${star(0,0,58,tier==='boss'?gold:blue)}${star(0,0,34,white)}</g></g>`
+  return `<g transform="translate(${x} 184)"><g ${animate([[t-.16,pose(0,'scale(.1,0)')],[t-.02,pose(1,`scale(${width},1)`)],[t+.1,pose(1,`scale(${width*.8},1)`)],[t+.22,pose(0,'scale(.05,1)')]])}>
+ ${line('M0 0V'+reachY,'#1b9eff66',38)}${line('M0 0V'+reachY,blue,18)}${line('M0 0V'+reachY,white,8)}${star(0,1,22)}</g></g>${spark}`
+ }).join('')
+ const debris=repeat(shards,j=>`<g transform="rotate(${(j*360/shards-63).toFixed(1)})"><g ${animate([[last,pose(0,'translateX(0px)')],[last+.12,pose(1,`translateX(${reach*.4}px)`)],[last+.85,pose(0,`translateX(${reach+j*37%60}px) rotate(250deg)`)]])}>${outline('M-11 4L-4 -13L10 1L3 10Z',[tier==='boss'?ruby:blue,white,gold][j%3],2)}</g></g>`)
+ const hold=tier==='boss'?1.35:.75
+ const cx=Math.min(x,1424-178*scale), cy=Math.max(tier==='boss'?320:343,Math.min(wreck-16,425))
+ return `<g class="effect">${lock}${beams}
+ <g transform="translate(${x} ${wreck})">${debris}</g>
+ <g transform="translate(${cx} ${cy}) rotate(-9)">
+ <g ${animate([[last-.02,pose(0,'scale(.2)')],[last+.12,pose(.7,`scale(${scale*.7})`)],[last+.7,pose(0,`scale(${scale*1.45})`)]])}><ellipse rx="143" ry="91" fill="none" stroke="${tier==='boss'?gold:blue}" stroke-width="7"/></g>
+ <g ${animate([[last-.02,pose(0,'rotate(-7deg) scale(.15)')],[last+.13,pose(1,`rotate(3deg) scale(${(scale*1.12).toFixed(3)})`)],[last+.26,pose(1,`rotate(0deg) scale(${scale})`)],[last+hold,pose(1,`rotate(0deg) scale(${scale*.97})`)],[last+hold+.25,pose(0,`translateY(-24px) scale(${scale*.85})`)]])}>${art}</g></g></g>`
+}
+// Heavy hits rattle the city. The sky stays still.
+function shakeStyle(){
+ const points=plan.strikes.flatMap(({tier,hits})=>{
+  const force=tiers[tier].shake
+  if(!force) return []
+  return hits.flatMap((t,k)=>{
+   const f=k===hits.length-1?force:force*.5
+   return [[t-.02,0,0],[t+.03,f,-f*.6],[t+.08,-f,f*.5],[t+.13,f*.6,f*.4],[t+.19,0,0]]
+  })
+ }).map(([t,x,y])=>[t,`transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`])
+ return points.length?animate(points,'linear'):''
+}
+function bossArt(){
+ const s=plan.strikes.at(-1), n=s.hits.length, left=xAt(plan.boss)<=880?1010:410
+ const w=(396-(n-1)*6)/n
+ const cells=s.hits.map((t,k)=>`<g ${animate([[t,'opacity:1'],[t+.1,'opacity:0']])}>${path(`M${((n-1-k)*(w+6)).toFixed(1)} 0h${w.toFixed(1)}v20h-${w.toFixed(1)}Z`,k<n*.4?gold:ruby)}</g>`).join('')
+ const {start,end}=plan.warning
+ const blink=[[start+.3,pose(0,'scaleY(0)')],[start+.45,pose(1,'scaleY(1)')],[start+.75,pose(1)],[start+.85,pose(.35)],[start+.95,pose(1)],[start+1.2,pose(1)],[start+1.3,pose(.35)],[start+1.4,pose(1)],[end-.05,pose(1,'scaleY(1)')],[end+.12,pose(0,'scaleY(0)')]]
+ return `<g class="effect"><g transform="translate(${left} 86)"><g ${animate([[end-.2,pose(0,'translateY(-30px)')],[end+.1,pose(1,'translateY(0px)')],[s.hits.at(-1)+.5,pose(1,'translateY(0px)')],[s.hits.at(-1)+.8,pose(0,'translateY(-30px)')]])}>
+ ${path('M-14 -4H424L410 66H-2Z',dark,white,4)}
+ ${label(6,27,28,'BOSS',gold)}${label(400,27,28,week[plan.boss].contributionCount+' HP',white,'end')}
+ <g transform="translate(6 35)">${path('M-3 -3h402v26h-402Z','#3b1533')}${cells}</g></g></g>
+ <g transform="translate(900 300)"><g ${animate(blink)}>
+ ${path('M-560 -56H560V56H-560Z',ruby,dark,6)}
+ ${repeat(24,i=>path(`M${-560+i*48} -56h24l-12 16h-24ZM${-560+i*48} 40h24l-12 16h-24Z`,gold))}
+ ${letter('BOSS INCOMING!',0,25,620,70,white)}</g></g></g>`
+}
+function finaleArt(){
+ const t=plan.finale, out=t+3.35
+ const medal=burst([['RANK',0,-28,96,30],[plan.rank,0,54,78,104]],plan.rank==='S'?fire:plan.rank==='A'?hot:cool)
+ return `<g class="effect"><g transform="translate(900 292)"><g ${animate([[t+.1,pose(0,'scaleY(0)')],[t+.3,pose(1,'scaleY(1)')],[out,pose(1,'scaleY(1)')],[out+.2,pose(0,'scaleY(0)')]])}>
+ ${path('M-560 -78H560V78H-560Z','#0b1a4fee',blue,5)}${path('M-560 -78H560V78H-560Z','url(#dots)')}</g></g>
+ <g transform="translate(760 322)"><g ${animate([[t+.25,pose(0,'translateX(-260px)')],[t+.55,pose(1,'translateX(14px)')],[t+.7,pose(1,'translateX(0px)')],[out,pose(1,'translateX(0px)')],[out+.2,pose(0,'translateX(0px)')]])}>${letter('RAID COMPLETE',0,0,640,84)}</g></g>
+ <g transform="translate(1262 292) rotate(6)"><g ${animate([[t+.8,pose(0,'scale(2.4) rotate(-30deg)')],[t+1.02,pose(1,'scale(.92)')],[t+1.15,pose(1,'scale(1)')],[out,pose(1,'scale(1)')],[out+.2,pose(0,'scale(.6)')]])}>${medal}</g></g></g>`
 }
 const city=repeat(55,i=>{
  const x=214+i*23,y=387+(i*103%121)
  return path(`M${x} 555V${y}h26V555Z`,'#11183a')+
  repeat(3,k=>line('M'+(x+5+k*6)+' '+(y+7)+'v'+(i%5*8+5),i%4?'#283776':'#249ddd',3))
 })
+const fit=(s,width,size)=>Math.min(size,width/(s.length*.64))
+const stat=(x,w,s,fill)=>path(`M${x+20} 10H${x+w+20}L${x+w} 62H${x}Z`,fill)+label(x+w/2+10,48,fit(s,w-30,34),s,ink,'middle')
 const hud=path('M0 555H360L327 720H0Z',navy,dark,4)+
  path('M0 555H360L327 720H0Z','url(#dots)')+
  letter(String(total),170,623,Math.min(264,String(total).length*47),73)+
@@ -189,8 +286,10 @@ const hud=path('M0 555H360L327 720H0Z',navy,dark,4)+
  line('M0 554H1440',blue,6)+
  path('M375 0H1440V72H359Z',dark)+
  letter('LAST 7 DAYS',583,52,322,44,white)+
- path('M816 10H1417L1397 62H796Z',gold)+
- label(1108,48,34,'DAILY CONTRIBUTIONS',ink,'middle')
+ stat(790,300,plan.total+' THIS WEEK',gold)+stat(1108,290,'BEST DAY: '+plan.best,pink)
+const scene=`<g ${shakeStyle()}>${city}${week.map(building).join('')}</g>`
+const battle=plan.strikes.map(strikeArt).join('')+(plan.finale?bossArt()+finaleArt():'')
+const badges=week.map(readout).join('')
 const style=`
 @keyframes rush{from{transform:translateX(200px)}to{transform:translateX(-440px)}}
 @keyframes slip{0%{transform:translate(150px,-45px) rotate(0);opacity:0}17%,72%{opacity:1}100%{transform:translate(-400px,45px) rotate(-320deg);opacity:0}}
@@ -198,31 +297,10 @@ const style=`
 @keyframes thruster{to{transform:scale(.82,1.18)}}
 .gleam{animation:gleam 3.6s infinite}
 @keyframes gleam{0%,36%,52%,100%{opacity:0}43%{opacity:1}}
-.pilot{transform:translate(710px,166px);animation:flight ${duration}s ease-in-out infinite${active.length?`,wrap ${duration}s linear infinite`:''}}
-@keyframes wrap{0%,${pct(duration-1.37)},${pct(duration-.76)},100%{opacity:1}${pct(duration-1.16)},${pct(duration-.99)}{opacity:0}}
-@keyframes flight{${active.length?route:'0%,100%{transform:translate(560px,160px)}50%{transform:translate(980px,150px)}'}}
-.lock,.laser,.blast,.shard,.lit,.pulse,.tower{animation:aim ${duration}s cubic-bezier(.33,0,.24,1) var(--delay) infinite}
-.lock,.laser,.blast,.shard,.lit,.pulse{opacity:0}
-.laser{animation-name:fire}.pulse{animation-name:ripple}.blast{animation-name:boom;animation-timing-function:cubic-bezier(.25,.1,.25,1)}.shard{animation-name:debris}.tower{animation-name:collapse}.lit{animation-name:select}
-@keyframes select{0%,${pct(.29)},${pct(2.46)},100%{opacity:0}${pct(.53)},${pct(2.19)}{opacity:1}}
-@keyframes aim{0%,${pct(.32)}{opacity:0;transform:scale(1.4)}${pct(.6)},${pct(1.04)}{opacity:1;transform:scale(1)}${pct(1.15)},100%{opacity:0}}
-@keyframes fire{0%,${pct(.64)}{opacity:0;transform:scale(.1,0)}${pct(.79)}{opacity:.9;transform:scale(.5,.09)}${pct(1)}{opacity:1;transform:scale(1,1)}${pct(1.13)}{opacity:.95;transform:scale(.8,1)}${pct(1.34)},100%{opacity:0;transform:scale(.05,1)}}
-@keyframes collapse{0%,${pct(1)},${pct(2.55)},100%{transform:scaleY(1)}${pct(1.58)},${pct(1.83)}{transform:scaleY(.04)}${pct(2.39)}{transform:scaleY(1.035)}}
-@keyframes ripple{
- 0%,${pct(.96)}{opacity:0;transform:scale(.2)}
- ${pct(1.13)}{opacity:.65}
- ${pct(1.74)},100%{opacity:0;transform:scale(1.45)}
-}
-@keyframes boom{
- 0%,${pct(.98)}{opacity:0;transform:translateY(8px) rotate(-5deg) scale(.25)}
- ${pct(1.12)}{opacity:1}
- ${pct(1.36)}{transform:translateY(0) rotate(2deg) scale(1.03)}
- ${pct(1.79)}{opacity:1;transform:translateY(-4px) rotate(0) scale(.97)}
- ${pct(2.28)},100%{opacity:0;transform:translateY(-28px) rotate(-2deg) scale(.87)}
-}
-@keyframes debris{0%,${pct(1)}{opacity:0;transform:translateX(0)}${pct(1.22)}{opacity:1}${pct(1.88)},100%{transform:translateX(var(--radius)) rotate(250deg);opacity:0}}
+.pilot{transform:translate(710px,166px)}
+${rules.join('\n')}
 `
 save('tower-raid',1440,720,profile.username+' • '+total+' contributions in the last year',defs+
- `<rect width="1440" height="720" fill="${dark}"/>${week.map((d,i)=>building(d,i,true)).join('')}
- <g stroke-linejoin="round" clip-path="url(#battle)">${space}${city}${sakura}${week.map((d,i)=>building(d,i)).join('')}${hero}${cockpit}${active.map(hit).join('')}</g>`+hud,style)
+ `<rect width="1440" height="720" fill="${dark}"/>${badges}
+ <g stroke-linejoin="round" clip-path="url(#battle)">${space}${sakura}${scene}${hero}${cockpit}${battle}</g>`+hud,style)
 console.log({total,week})
