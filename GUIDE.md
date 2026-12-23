@@ -8,6 +8,20 @@ Edit [profile.json](profile.json). Add a quoted name to the skills list, change 
 
 After a push to main, the workflow rebuilds the README and artwork. For a local preview, run `node scripts/build.mjs` with Node 22 or newer and open README.md in Markdown preview. No packages are required. The cover and the Retro Podcast panel both use Null.webp. The original yellow portrait is unused. Run `node scripts/preview.mjs` to generate a local preview with clickable project links.
 
+## Seasonal cover
+
+The cover follows the local date in the profile.json timezone and switches by itself on the first build of a new season.
+
+| Season | Dates | Cover |
+|---|---|---|
+| Winter | December to February | Snow, icy sky and white rooftops |
+| New Year | December 31 to January 2 | Fireworks, confetti and a greeting with the new year |
+| Spring | March to May | Cherry blossoms, the original cover |
+| Monsoon | June to September | Rain and puddles |
+| Autumn | October and November | Falling leaves and an orange sky |
+
+Dates and artwork live in scripts/season.mjs. To preview another day, run `PROFILE_DATE=2027-07-15 npm run build` and then `npm run preview`. Run `npm run build` again afterwards to return to today's cover.
+
 ## Tower Raid
 
 Each tower shows one day of activity over the last week. Taller towers indicate more contributions. The large badges show exact counts, with dates underneath. Empty pads mark days with no activity. The top bar shows the week's total and its best day.

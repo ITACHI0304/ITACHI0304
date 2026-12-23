@@ -1,5 +1,5 @@
 .DS_Store
-preview.html
+preview*.html
 kip.png
 node_modules/
 *.tmp
