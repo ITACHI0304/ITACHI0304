@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {hitTier,planRaid,weekRank} from './raid.mjs'
+import {floorsLeft,hitTier,planRaid,splitDamage,weekRank} from './raid.mjs'
 
 const week=counts=>counts.map((contributionCount,i)=>({date:'2027-01-0'+(i+1),contributionCount}))
 
@@ -26,6 +26,29 @@ test('every event is ordered and fits inside the loop',()=>{
   assert.equal(finale,clock)
   assert.ok(duration>finale)
  }
+})
+test('damage numbers add up to the day and never show zero',()=>{
+ for(const counts of [[1,0,0,0,0,0,0],[2,0,3,0,6,0,9],[1200,0,15,2340,0,880,410]]){
+  for(const s of planRaid(week(counts)).strikes){
+   assert.equal(s.damage.length,s.hits.length)
+   assert.equal(s.damage.reduce((a,b)=>a+b),counts[s.day])
+   assert.ok(s.damage.every(n=>n>0))
+  }
+ }
+ assert.deepEqual(splitDamage(26,5),[5,5,5,5,6])
+})
+test('towers lose floors with every shot and end flat',()=>{
+ for(const [floors,shots] of [[1,1],[3,2],[16,3],[13,5]]){
+  const left=Array.from({length:shots+1},(_,k)=>floorsLeft(floors,k,shots))
+  assert.equal(left[0],floors)
+  assert.equal(left.at(-1),0)
+  assert.ok(left.every((n,k)=>!k||n<=left[k-1]))
+ }
+})
+test('the boss attacks after the ship arrives and before it is hit',()=>{
+ const boss=planRaid(week([0,26,0,1,0,12,20])).strikes.at(-1)
+ assert.equal(boss.attacks.length,2)
+ assert.ok(boss.attacks[0]>boss.start+.6 && boss.attacks[1]>boss.attacks[0]+.6 && boss.hits[0]>boss.attacks[1]+1)
 })
 test('an empty week has no battle',()=>{
  const plan=planRaid(week([0,0,0,0,0,0,0]))

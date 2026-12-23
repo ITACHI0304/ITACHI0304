@@ -14,6 +14,17 @@ export function hitTier(count,peak){
  return 'big'
 }
 
+// Whole-number damage per shot. It always adds up to the day's count, with the last shot hitting hardest.
+export function splitDamage(count,shots){
+ const each=Math.floor(count/shots)
+ return Array.from({length:shots},(_,k)=>k===shots-1?count-each*(shots-1):each)
+}
+
+// Floors still standing after k shots. The last shot always levels the tower.
+export function floorsLeft(floors,k,shots){
+ return k>=shots?0:Math.max(1,Math.ceil(floors*(1-.7*k/shots)))
+}
+
 const shotCount={small:1,medium:2,big:3}
 
 export function planRaid(week){
@@ -26,11 +37,11 @@ export function planRaid(week){
  // The best day is the boss. The most recent one wins a tie.
  const boss=counts.lastIndexOf(best)
  let clock=0
- const strike=(day,tier,shots,gap)=>{
+ const strike=(day,tier,shots,gap,lead=.95)=>{
   const start=clock
-  const hits=Array.from({length:shots},(_,k)=>round(start+.95+k*gap))
+  const hits=Array.from({length:shots},(_,k)=>round(start+lead+k*gap))
   clock=round(hits.at(-1)+(tier==='boss'?1.5:.85))
-  return {day,tier,start,hits,end:clock}
+  return {day,tier,start,hits,damage:splitDamage(counts[day],shots),end:clock}
  }
  const strikes=active.filter(i=>i!==boss).map(i=>{
   const tier=hitTier(counts[i],best)
@@ -39,7 +50,9 @@ export function planRaid(week){
  // The ship leaves, the alarm sounds, then it returns for the boss.
  const warning={start:clock,end:round(clock+1.7)}
  clock=warning.end
- strikes.push(strike(boss,'boss',Math.min(5,Math.max(2,best)),.44))
+ // The boss shoots twice before the ship gets above it.
+ const attacks=[round(clock+1),round(clock+1.75)]
+ strikes.push({...strike(boss,'boss',Math.min(5,best),.44,2.95),attacks})
  const finale=clock
  return {total,best,boss,rank:weekRank(total,active.length),strikes,warning,finale,duration:round(finale+3.8)}
 }
