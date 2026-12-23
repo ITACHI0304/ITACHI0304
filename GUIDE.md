@@ -28,6 +28,8 @@ Each tower shows one day of activity over the last week. Taller towers indicate 
 
 Null targets active dates in order, and the matching badge turns cyan. Bigger days take more hits: POW! for a small day, WHAM! for a medium one and KBOOM! for a big one. Each hit shows its damage, which adds up to the day's count, and knocks floors off the tower. The best day is the red boss tower. It is always fought last, has its own health bar, fires twice at the ship before the ship gets above it, and the most recent day wins a tie. Fallen towers leave smoking rubble and rebuild floor by floor after the raid. The numbers stay visible throughout, and reduced motion leaves all towers intact.
 
+Null's glasses turn red with the boss alarm, flash with every shot and turn gold when the rank lands, and he shouts a line for that rank. The ship then flies a victory lap with a double barrel roll.
+
 The raid ends with a rank for the week. Either column earns it:
 
 | Rank | Contributions | Active days |

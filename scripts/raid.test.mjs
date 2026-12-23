@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {floorsLeft,hitTier,planRaid,splitDamage,weekRank} from './raid.mjs'
+import {cheers,floorsLeft,hitTier,planRaid,splitDamage,weekRank} from './raid.mjs'
 
 const week=counts=>counts.map((contributionCount,i)=>({date:'2027-01-0'+(i+1),contributionCount}))
 
@@ -49,6 +49,16 @@ test('the boss attacks after the ship arrives and before it is hit',()=>{
  const boss=planRaid(week([0,26,0,1,0,12,20])).strikes.at(-1)
  assert.equal(boss.attacks.length,2)
  assert.ok(boss.attacks[0]>boss.start+.6 && boss.attacks[1]>boss.attacks[0]+.6 && boss.hits[0]>boss.attacks[1]+1)
+})
+test('the victory lap fits between the last hit and the next loop',()=>{
+ for(const counts of [[1,0,0,0,0,0,0],[9,9,9,9,9,9,9]]){
+  const {finale,lap,duration}=planRaid(week(counts))
+  assert.ok(finale<lap.start && lap.start<lap.rollStart && lap.rollStart<lap.rollEnd && lap.rollEnd<lap.end && lap.end+.5<duration)
+ }
+ assert.equal(planRaid(week([0,0,0,0,0,0,0])).lap,null)
+})
+test('Null has a cheer for every rank',()=>{
+ for(const [total,days] of [[1,1],[10,1],[25,1],[50,1]]) assert.ok(cheers[weekRank(total,days)])
 })
 test('an empty week has no battle',()=>{
  const plan=planRaid(week([0,0,0,0,0,0,0]))

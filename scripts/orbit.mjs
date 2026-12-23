@@ -1,5 +1,5 @@
 import {ownerCalendar} from './owner-calendar.mjs'
-import {floorsLeft,planRaid} from './raid.mjs'
+import {cheers,floorsLeft,planRaid} from './raid.mjs'
 import {profile,ink,blue,pink,paper,gold,star,save,repeat,path,label,portrait,escape} from './art.mjs'
 
 async function readCalendar(){
@@ -163,21 +163,60 @@ for(const {day,tier,start,hits,end,attacks} of plan.strikes){
  }else flight.push([start+.6,place(x,155,0)])
  flight.push([hits.at(-1)+.15,place(x,155,0)],[hits.at(-1)+.4,place(x,146,-3)],[end,place(x+15,163,1)])
 }
-let route
+let route, roll='', ribbons=''
 if(plan.finale){
- leave(plan.finale+1.1,plan.finale+1.4)
+ const {start,rollStart,rollEnd,end}=plan.lap
+ leave(plan.finale+.75,start)
+ flight.push([start+.05,place(105,150,-2)+';animation-timing-function:linear'])
+ leave(end,end+.3)
+ // Seen from the side, a barrel roll squashes the ship flat, shows its belly and brings it back up.
+ const turns=2, steps=turns*16
+ roll=animate(Array.from({length:steps+1},(_,i)=>{
+  const angle=i/steps*turns*2*Math.PI
+  return [rollStart+(rollEnd-rollStart)*i/steps,`transform:translateY(${(-13*Math.sin(angle)).toFixed(1)}px) scaleY(${(Math.cos(angle)||.02).toFixed(3)})`]
+ }),'linear')
+ const trail=sign=>line(`M-150 0q-32 ${sign*96} -64 0t-64 0t-64 0t-64 0t-64 0`,sign>0?blue:white,sign>0?13:8)
+ ribbons=`<g class="effect"><g ${animate([[rollStart,'opacity:0'],[rollStart+.2,'opacity:.9'],[rollEnd-.1,'opacity:.9'],[rollEnd+.2,'opacity:0']])}>${trail(1)}${trail(-1)}</g></g>`
  const fade=jumps.flatMap(([a,b])=>[[a-.14,'opacity:1'],[a,'opacity:0'],[b,'opacity:0'],[b+.14,'opacity:1']])
  route=track(flight,'ease-in-out')+','+track(fade,'linear')
 }else route=track([[0,place(560,160,0)],[duration/2,place(980,150,0)],[duration,place(560,160,0)]],'ease-in-out')
 
-const cockpit=`<g clip-path="url(#visor)">
- <rect width="380" height="560" fill="${navy}"/>${portrait('Null.webp',-474,-133,892)}
+// Null's glasses, traced from the portrait.
+const lenses='M0 178L70 186L112 212L104 240L76 274L0 252ZM136 224L186 220L221 239L213 284L190 298L164 297L146 262Z'
+function reactions(){
+ if(!plan.finale) return {head:'',art:'',shout:''}
+ const boss=plan.strikes.at(-1), {start,end}=plan.warning, party=plan.finale+1.02
+ const glow=(color,points)=>`<path d="${lenses}" fill="${color}" ${animate(points.map(([t,o])=>[t,'opacity:'+o]),'linear')}/>`
+ const glint=(t,time)=>`<g clip-path="url(#lenses)"><g ${animate([[t-.01,pose(0,'translateX(-60px)')],[t,pose(.95,'translateX(-60px)')],[t+time,pose(.95,'translateX(330px)')],[t+time+.01,pose(0,'translateX(330px)')]],'linear')}>${path('M0 160h42l-46 150h-42ZM56 160h13l-46 150h-13Z',white)}</g></g>`
+ // Red alert with the alarm, a targeting flash on every shot, then gold for the win.
+ const alarm=glow(ruby,[[start+.3,0],[start+.42,.85],[start+.75,.8],[start+.85,.25],[start+.95,.85],[start+1.2,.8],[start+1.3,.25],[start+1.4,.85],[end,.6],[end+.35,0]])
+ const aim=glow(blue,plan.strikes.flatMap(s=>s.hits.flatMap(t=>[[t-.12,0],[t-.03,.75],[t+.06,.6],[t+.2,0]])))
+ const win=glow(gold,[[party-.1,0],[party+.05,.8],[plan.finale+3.2,.7],[plan.finale+3.5,0]])
+ const twinkle=[[52,226,30],[182,256,27]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y})"><g ${animate([[party+i*.12,pose(0,'scale(.1) rotate(-40deg)')],[party+.2+i*.12,pose(1,'scale(1.25) rotate(0deg)')],[party+.35+i*.12,pose(1,'scale(1) rotate(0deg)')],[plan.finale+3.2,pose(1,'scale(1) rotate(12deg)')],[plan.finale+3.4,pose(0,'scale(.2) rotate(40deg)')]])}>${star(0,0,r+7,dark)}${star(0,0,r,white)}</g></g>`).join('')
+ // He flinches when the shield is hit, rocks with heavy blasts and hops when the rank lands.
+ const moves=[]
+ const jolt=(t,x,y)=>moves.push([t-.02,0,0],[t+.05,x,y],[t+.13,-x*.6,-y*.4],[t+.22,0,0])
+ for(const s of plan.strikes) if(tiers[s.tier].shake>3) jolt(s.hits.at(-1),-7,5)
+ jolt(boss.attacks[1]+.3,-14,7)
+ for(const k of [0,1,2]) moves.push([party+k*.4,0,0],[party+.16+k*.4,0,-17],[party+.32+k*.4,0,0])
+ moves.sort((a,b)=>a[0]-b[0])
+ const head=animate(moves.map(([t,x,y])=>[t,`transform:translate(${x}px,${y}px)`]))
+ const alertMark=`<g transform="translate(276 158) rotate(9)"><g ${animate([[boss.attacks[0]-.34,pose(0,'scale(.2)')],[boss.attacks[0]-.2,pose(1,'scale(1.25)')],[boss.attacks[0]-.1,pose(1,'scale(1)')],[boss.attacks[1]+.3,pose(1,'scale(1)')],[boss.attacks[1]+.5,pose(0,'scale(.4)')]])}>${outline('M-13 -42H15L8 9H-8ZM-9 18H9V35H-9Z',gold,6)}</g></g>`
+ const words=cheers[plan.rank]
+ const shout=`<g class="effect"><g transform="translate(160 134) rotate(-4)"><g ${animate([[party-.02,pose(0,'scale(.2)')],[party+.14,pose(1,'scale(1.12)')],[party+.24,pose(1,'scale(1)')],[plan.finale+3.2,pose(1,'scale(1)')],[plan.finale+3.4,pose(0,'scale(.6)')]])}>
+ ${outline('M-146 -34L-120 -30L-108 -47L-70 -35L-28 -50L8 -36L52 -50L84 -34L124 -46L128 -26L152 -20L138 2L150 26L116 27L96 42L52 32L34 40L30 66L2 36L-44 44L-78 31L-118 41L-124 22L-152 16L-136 -8Z',white,6)}
+ ${label(0,14,words.length>9?37:42,words,ruby,'middle')}</g></g></g>`
+ return {head,art:`<g class="effect">${alarm}${aim}${win}${glint(start+.42,.45)}${glint(boss.hits.at(-1)+.1,.4)}${twinkle}</g>`,shout:`<g class="effect">${alertMark}</g>${shout}`}
+}
+const react=reactions()
+const cockpit=`<clipPath id="lenses"><path d="${lenses}"/></clipPath><g clip-path="url(#visor)">
+ <rect width="380" height="560" fill="${navy}"/><g ${react.head}>${portrait('Null.webp',-474,-133,892)}${react.art}</g>${react.shout}
  <g class="gleam">${star(75,203,29)}${star(254,269,16)}</g></g>`+
  line('M367 0L223 555',dark,23)+line('M367 0L223 555',white,8)+
  path('M0 0H396L350 82H0Z',navy,dark,7)+path('M0 0H396L350 82H0Z','url(#screen)')+letter('TOWER RAID',174,55,287,43,gold)+
  blossom(70,489,1.32)+blossom(155,516,.8)+blossom(24,417,.67)
-const hero=`<g class="pilot" style="animation:${route}"><g transform="scale(.48)">
- ${ship}${outline('M-28 38H28L19 69H-19Z',navy)}${line('M-16 65H16',blue,8)}</g></g>`
+const hero=`<g class="pilot" style="animation:${route}"><g transform="scale(.48)">${ribbons}</g><g ${roll}><g transform="scale(.48)">
+ ${ship}${outline('M-28 38H28L19 69H-19Z',navy)}${line('M-16 65H16',blue,8)}</g></g></g>`
 const badge='M-57 574H64L55 639H-66Z'
 const dayName=(date,i)=>{
  const parts={timeZone:'UTC',day:'numeric'}

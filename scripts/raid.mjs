@@ -25,6 +25,9 @@ export function floorsLeft(floors,k,shots){
  return k>=shots?0:Math.max(1,Math.ceil(floors*(1-.7*k/shots)))
 }
 
+// What Null shouts when the rank lands.
+export const cheers={S:'LEGENDARY!',A:'TOO EASY!',B:'NICE ONE!',C:'WARM-UP!'}
+
 const shotCount={small:1,medium:2,big:3}
 
 export function planRaid(week){
@@ -32,7 +35,7 @@ export function planRaid(week){
  const total=counts.reduce((sum,n)=>sum+n,0)
  const best=Math.max(0,...counts)
  const active=counts.flatMap((n,i)=>n?[i]:[])
- if(!active.length) return {total,best,boss:-1,rank:null,strikes:[],warning:null,finale:null,duration:9}
+ if(!active.length) return {total,best,boss:-1,rank:null,strikes:[],warning:null,finale:null,lap:null,duration:9}
 
  // The best day is the boss. The most recent one wins a tie.
  const boss=counts.lastIndexOf(best)
@@ -54,5 +57,7 @@ export function planRaid(week){
  const attacks=[round(clock+1),round(clock+1.75)]
  strikes.push({...strike(boss,'boss',Math.min(5,best),.44,2.95),attacks})
  const finale=clock
- return {total,best,boss,rank:weekRank(total,active.length),strikes,warning,finale,duration:round(finale+3.8)}
+ // The ship flies one victory lap across the whole sky, rolling twice on the way.
+ const lap={start:round(finale+1),rollStart:round(finale+1.6),rollEnd:round(finale+2.8),end:round(finale+3.35)}
+ return {total,best,boss,rank:weekRank(total,active.length),strikes,warning,finale,lap,duration:round(finale+4)}
 }
