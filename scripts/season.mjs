@@ -26,7 +26,20 @@ const flake=i=>i%4?`<circle r="${3+i%3}" fill="#fff" opacity=".9"/>`:crystal('#e
 const leaf=c=>path('M0 -26L7 -12L22 -17L15 -1L26 8L8 10L3 24L-3 24L-8 10L-26 8L-15 -1L-22 -17L-7 -12Z',c,'#4a1420',2)+line('M0 -16V30','#4a1420',2)
 const leafColors=['#ff7a2f','#ffb02e','#e2412e','#ffcf4a']
 const drop=path('M0 -26Q17 0 13 12A14 14 0 1 1 -13 12Q-17 0 0 -26Z','#8fe4ff',ink,3)+path('M-6 8Q-6 17 2 19','none',paper,4)
-const midnight=`<circle r="36" fill="#2b1168" stroke="${ink}" stroke-width="12"/><circle r="34" fill="#2b1168" stroke="${gold}" stroke-width="6"/>${repeat(12,i=>`<path transform="rotate(${i*30})" d="M0 -27V-${i%3?23:19}" stroke="${paper}" stroke-width="${i%3?2.5:4}"/>`)}${line('M-3 0V-13',pink,6)}${line('M3 3V-20',paper,4)}<circle r="5" fill="${gold}"/>`
+// Two minutes to midnight, with both hands clear of each other.
+const alarmClock=`<g style="animation:ring .5s ease-in-out infinite alternate" stroke-linejoin="round">
+ ${line('M-20 30L-31 43M20 30L31 43',ink,15)}${line('M-20 30L-31 43M20 30L31 43',gold,7)}
+ ${[-1,1].map(k=>`<g transform="translate(${k*23} -34) rotate(${k*36})">${path('M-16 6A16 16 0 0 1 16 6Z',pink,ink,5)}</g>`).join('')}
+ ${line('M0 -36V-47',ink,11)}<circle cy="-49" r="6" fill="${gold}" stroke="${ink}" stroke-width="4"/>
+ <circle r="38" fill="${gold}" stroke="${ink}" stroke-width="6"/><circle r="28" fill="${paper}" stroke="${ink}" stroke-width="4"/>
+ ${repeat(4,i=>`<path transform="rotate(${i*90})" d="M0 -24V-19" stroke="${ink}" stroke-width="4"/>`)}
+ ${line('M0 0L-1 -13',ink,7)}${line('M0 0L-6 -20','#ff245e',4.5)}<circle r="4.5" fill="${ink}"/></g>`
+const sparkle=c=>`<circle r="35" fill="#2b1168" stroke="${ink}" stroke-width="4"/>${repeat(12,i=>`<g transform="rotate(${i*30})">${line(`M0 -9V-${i%2?18:22}`,i%2?paper:c,4.5)}<circle cy="-${i%2?24:28}" r="3" fill="${i%2?c:gold}"/></g>`)}<circle r="4" fill="${paper}"/>`
+// A solid ribbon keeps the greeting readable over the fireworks, even at phone size.
+const greeting=year=>`<g transform="translate(252 14) rotate(-1.5 250 50)" stroke-linejoin="round">
+ <g transform="translate(5 9)">${path('M0 12L520 0L500 50L528 98L8 104L26 58Z',ink,ink,8)}</g>
+ ${path('M0 12L520 0L500 50L528 98L8 104L26 58Z','#e3125a',ink,8)}${path('M15 20L506 9L489 50L511 90L23 96L39 58Z','none','#ff8fb8',3)}
+ <g font-family="Arial Black,Arial,sans-serif" font-size="66" font-weight="1000">${[['HAPPY',50,226,paper],[year+'!',298,186,gold]].map(([t,x,w,c])=>[[ink,13],[c,1.5]].map(([color,b])=>`<text x="${x}" y="77" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${color}" stroke="${color}" stroke-width="${b}">${t}</text>`).join('')).join('')}</g></g>`
 const firework=(x,y,r,c,delay)=>`<g transform="translate(${x} ${y})"><g style="animation:burst 3s ease-out -${delay}s infinite">
  ${repeat(16,i=>`<g transform="rotate(${i*22.5})">${line(`M0 -${r*.32}V-${i%2?r*.72:r}`,i%2?paper:c,i%2?4:6)}<circle cy="-${i%2?r*.8:r*1.1}" r="${i%2?4:6}" fill="${i%2?c:gold}"/></g>`)}</g></g>`
 
@@ -41,12 +54,12 @@ export function seasonArt({name,year},skyline){
   corner:place(`<circle r="35" fill="#1b4b9b" stroke="${ink}" stroke-width="4"/>${crystal()}`)
  }
  if(name==='newyear') return {
-  sky:['#0a0720','#2b1168','#7a2fc4'],note:' • Happy New Year '+year,banner:'HAPPY '+year+'!',
-  style:fall+'@keyframes burst{0%{transform:scale(.05);opacity:0}12%{opacity:1}48%{transform:scale(1);opacity:1}78%,100%{transform:scale(1.12);opacity:0}}',
-  back:firework(120,150,92,pink,0)+firework(712,74,74,gold,1.1)+firework(410,128,112,blue,2.1),
-  panel:firework(836,92,88,gold,.6)+firework(1112,116,96,blue,1.7),
+  sky:['#0a0720','#2b1168','#7a2fc4'],note:' • Happy New Year '+year,banner:greeting(year),
+  style:fall+'@keyframes ring{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}@keyframes burst{0%{transform:scale(.05);opacity:0}12%{opacity:1}48%{transform:scale(1);opacity:1}78%,100%{transform:scale(1.12);opacity:0}}',
+  back:firework(120,150,92,pink,0)+firework(500,150,104,gold,1.1)+firework(330,140,96,blue,2.1),
+  panel:firework(836,92,88,gold,.6)+firework(1112,116,96,blue,1.7)+firework(1160,262,70,gold,2.4),
   air:falling(44,i=>`<path transform="rotate(${i*41})" d="M-5 -9H5V9H-5Z" fill="${[gold,pink,blue,paper][i%4]}"/>`,{seconds:5,drift:34,scale:.75}),
-  corner:place(midnight)
+  ornaments:place(alarmClock)(672,358,1.42)+place(sparkle(pink))(1148,372,1.25)+place(sparkle(blue))(1076,410,.72)
  }
  if(name==='monsoon') return {
   sky:['#0c1322','#234562','#4f8ba3'],note:' in the rain',

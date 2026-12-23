@@ -15,7 +15,7 @@ The cover follows the local date in the profile.json timezone and switches by it
 | Season | Dates | Cover |
 |---|---|---|
 | Winter | December to February | Snow, icy sky and white rooftops |
-| New Year | December 31 to January 2 | Fireworks, confetti and a greeting with the new year |
+| New Year | December 31 to January 2 | Fireworks, confetti, a ringing clock and a ribbon with the new year |
 | Spring | March to May | Cherry blossoms, the original cover |
 | Monsoon | June to September | Rain and puddles |
 | Autumn | October and November | Falling leaves and an orange sky |

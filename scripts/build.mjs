@@ -50,11 +50,11 @@ repeat(34,i=>`<path d="M955 224l620 -24v48Z" transform="rotate(${i*10.59} 955 22
 (season.banner?'':wave)+
 portrait('Null.webp',684,4,535)+
 `<g class="glint">${star(1073,195,22)}${star(971,171,11)}</g>`+
-(season.air||petals(1200,440,16))+onAir+(season.banner?headline(season.banner,262,92,350,58,gold,4):'')+
+(season.air||petals(1200,440,16))+onAir+(season.banner||'')+
 `<g transform="translate(-5 8)">${headline(username,44,265,680,168,blue,11)}</g>`+
 headline(username,44,265,680,168,paper,7)+
 titleSticker(profile.title)+
-corner(1170,375,1.6)+corner(1110,420,1)+corner(645,354,1.18)+corner(689,396,.7)
+(season.ornaments||corner(1170,375,1.6)+corner(1110,420,1)+corner(645,354,1.18)+corner(689,396,.7))
 save('neon-cover',1200,440,username+' • '+profile.title,cover,motion+(season.style||'')+
 '.live{animation:live 1.5s ease-in-out infinite alternate}@keyframes live{to{fill:#fff;opacity:.68}}@keyframes beat{to{transform:scaleY(.36)}} .glint{animation:shine 4s infinite}@keyframes shine{0%,55%,63%,100%{opacity:0}59%{opacity:1}}')
 
