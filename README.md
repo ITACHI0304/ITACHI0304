@@ -5,7 +5,7 @@ I make little things for the web. So far I’ve taught a radio to talk back, mad
 
 <img width="100%" src="https://raw.githubusercontent.com/ITACHI0304/ITACHI0304/main/assets/stack.svg?v=763a4571107f" alt="My stack • HTML, CSS, JavaScript, TypeScript, React">
 
-<img width="100%" src="https://raw.githubusercontent.com/ITACHI0304/ITACHI0304/main/assets/tower-raid-baf2f0fd6446.svg?v=baf2f0fd6446" alt="Daily contributions for the last 7 days: Dec 17: 0, Dec 18: 0, Dec 19: 0, Dec 20: 26, Dec 21: 0, Dec 22: 1, Dec 23: 12. Total in the last year: 57.">
+<img width="100%" src="https://raw.githubusercontent.com/ITACHI0304/ITACHI0304/main/assets/tower-raid-be5b2298c336.svg?v=be5b2298c336" alt="Daily contributions for the last 7 days: Dec 17: 0, Dec 18: 0, Dec 19: 0, Dec 20: 26, Dec 21: 0, Dec 22: 1, Dec 23: 14. Total in the last year: 59.">
 
 ## Projects
 
